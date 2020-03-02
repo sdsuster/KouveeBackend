@@ -1,0 +1,130 @@
+package com.example.Kouvee.services.Impl;
+
+import com.example.Kouvee.models.user.User;
+import com.example.Kouvee.models.user.UserRequest;
+import com.example.Kouvee.models.user.UserResponse;
+import com.example.Kouvee.repositories.RoleRepository;
+import com.example.Kouvee.repositories.UserRepository;
+import com.example.Kouvee.services.UserService;
+import javassist.NotFoundException;
+import lombok.SneakyThrows;
+import org.hibernate.cfg.NotYetImplementedException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    UserRepository userRepository;
+    @Autowired
+    RoleRepository roleRepository;
+    @Autowired
+    BCryptPasswordEncoder passwordEncoder;
+
+    public static final String NOT_FOUND_MSG = "User tidak ditemukan!";
+
+    @Override
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    @Override
+    public UserResponse createUser(UserRequest userRequest) {
+        User user = User.builder().email(userRequest.getEmail())
+                                    .password(passwordEncoder.encode(userRequest.getPassword()))
+                                    .role(roleRepository.getOneByNameIs("Customer"))
+                                    .username(userRequest.getUsername()).build();
+        user.setName(userRequest.getName());
+        user.setBirthDate(userRequest.getBirthDate());
+        return userRepository.save(user).toResponse();
+    }
+
+    @Override
+    public UserResponse login(UserRequest user) {
+
+        User user1 =  userRepository.findByUsernameAndDeletedAtIsNull(user.getUsername());
+        if(user1 == null){
+            return  null;
+        }else{
+            if(passwordEncoder.matches(user.getPassword(), user1.getPassword())){
+                return user1.toResponse();
+            }else return null;
+        }
+    }
+
+    @Override
+    @SneakyThrows
+    public User find(Long id) {
+        return Optional.ofNullable(userRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException(NOT_FOUND_MSG));
+    }
+
+    @Override
+    @SneakyThrows
+    public User delete(Long id) {
+        User user = Optional.ofNullable(userRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException(NOT_FOUND_MSG));
+        user.setDeletedAt(new Date());
+        return userRepository.save(user);
+    }
+
+    @Override
+    public User store(UserRequest obj) {
+        throw new NotYetImplementedException();
+    }
+
+    @Override
+    @SneakyThrows
+    public User update(Long id, UserRequest obj) {
+        User user = Optional.ofNullable(userRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException(NOT_FOUND_MSG));
+
+        user.setName(obj.getName());
+        user.setBirthDate(obj.getBirthDate());
+
+        return userRepository.save(user);
+    }
+
+    @Override
+    public List<User> all() {
+        return userRepository.findAll();
+    }
+
+    @Override
+    public List<User> searchByKeyword(String keyword) {
+        List<User> supplierResponses = new ArrayList<>();
+
+        ExampleMatcher nameMatcher = ExampleMatcher.matchingAny()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("address", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("email", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("telephone", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+
+        User userExample = User.builder().telephone(keyword)
+                .email(keyword)
+                .address(keyword)
+                .build();
+        userExample.setName(keyword);
+
+        Example<User> userExample1 = Example.of(userExample, nameMatcher);
+
+        userRepository.findAll(userExample1).stream().filter(user -> user.getDeletedAt() == null).
+                forEach(supplierResponses::add);
+
+        return supplierResponses;
+    }
+
+    @Override
+    public Page<User> pagination(Pageable pageable, String keyword) {
+        return userRepository.findByDeletedAtIsNull(pageable);
+    }
+
+}
