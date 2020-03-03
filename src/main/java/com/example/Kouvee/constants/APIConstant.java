@@ -6,6 +6,11 @@ public class APIConstant {
     public static final String AUTH = "/auth";
     public static final String REGISTER = "/register";
     public static final String PAGINATION = "/page";
+    public static final String AVAILABLE = "/available";
+
+    public static final String AVAILABLE_SERVICE_PRICE__ANIMAL_TYPE = AVAILABLE+"/animal-type/{id}";
+    public static final String AVAILABLE_SERVICE_PRICE__ANIMAL_SIZE = AVAILABLE+"/animal-size/{id}/{id_type}";
+
 
     public static final String BASE_ID = "/{id}";
     public static final String BASE_SEARCH = "/search/{keyword}";

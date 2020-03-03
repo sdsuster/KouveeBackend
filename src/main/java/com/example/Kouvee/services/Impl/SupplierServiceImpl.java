@@ -1,5 +1,7 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal_size.AnimalSize;
+import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.supplier.Supplier;
 import com.example.Kouvee.models.supplier.SupplierConstant;
 import com.example.Kouvee.models.supplier.SupplierRequest;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class SupplierServiceImpl implements SupplierService {
@@ -74,13 +77,9 @@ public class SupplierServiceImpl implements SupplierService {
     public List<Supplier> searchByKeyword(String keyword) {
         List<Supplier> supplierResponses = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = ExampleMatcher.matchingAny()
-                .withMatcher(SupplierConstant.NAME, ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher(SupplierConstant.ADDRESS, ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("telephone", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        ExampleMatcher nameMatcher = getMatcher();
 
-        Example<Supplier> supplierExample = Example.of(Supplier.builder().name(keyword).address(keyword).telephone(keyword)
-                .build(), nameMatcher);
+        Example<Supplier> supplierExample = getExample(keyword, nameMatcher);
 
         supplierRepository.findAll(supplierExample).stream().filter(supplier -> supplier.getDeletedAt() == null).
                 forEach(supplier ->  supplierResponses.add(supplier));
@@ -88,8 +87,36 @@ public class SupplierServiceImpl implements SupplierService {
         return supplierResponses;
     }
 
+    private Example<Supplier> getExample(String keyword, ExampleMatcher nameMatcher) {
+        return Example.of(Supplier.builder().name(keyword).address(keyword).telephone(keyword)
+                .build(), nameMatcher);
+    }
+
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAny()
+                .withMatcher(SupplierConstant.NAME, ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher(SupplierConstant.ADDRESS, ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("telephone", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+
     @Override
     public Page<Supplier> pagination(Pageable pageable, String keyword) {
-        return supplierRepository.findByDeletedAtIsNull(pageable);
+        if(keyword ==null)
+            return supplierRepository.findByDeletedAtIsNull(pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher();
+            Example<Supplier> animalSizeExample = getExample(keyword, nameMatcher);
+
+            return supplierRepository.findAll(animalSizeExample, pageable);
+        }
+    }
+
+    @Override
+    public Stream<Supplier> delete(List<Long> ids) {
+        return supplierRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(supplier -> {
+            supplier.setDeletedAt( new Date());
+            supplierRepository.save(supplier);
+            return Stream.of(supplier);
+        });
     }
 }

@@ -1,5 +1,6 @@
 package com.example.Kouvee.repositories;
 
+import antlr.collections.impl.LList;
 import com.example.Kouvee.models.base.BaseEntity;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
@@ -23,7 +24,7 @@ public interface SoftDeleteRepository<T extends BaseEntity, ID extends Serializa
 
     T findByIdAndDeletedAtIsNull(Long id);
 
-
+    List<T> findByIdInAndDeletedAtIsNull(List<Long> ids);
 
 //     List<T> findAllByDeletedAtIsNull(Sort sort, Example<T> example);
 //

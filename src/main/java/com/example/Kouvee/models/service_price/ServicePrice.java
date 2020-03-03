@@ -4,10 +4,7 @@ import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.base.BaseEntity;
 import com.example.Kouvee.models.service.Service;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
@@ -17,11 +14,12 @@ import javax.persistence.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString(exclude = "service")
 public class ServicePrice extends BaseEntity<ServicePriceResponse> {
     @Column(name = ServicePriceConstant.PRICE)
     private double price;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.REFRESH, CascadeType.DETACH})
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     @JoinColumn(name = ServicePriceConstant.SERVICE_ID)
     private Service service;
 
@@ -34,6 +32,7 @@ public class ServicePrice extends BaseEntity<ServicePriceResponse> {
     @Override
     public ServicePriceResponse toResponse() {
         ServicePriceResponse response = ServicePriceResponse.builder()
+                .service(service.toResponseWithoutPriceList())
                 .size(size.toResponse())
                 .type(type.toResponse())
                 .build();

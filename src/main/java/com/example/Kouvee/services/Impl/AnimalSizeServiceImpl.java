@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal.Animal;
 import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_size.AnimalSizeRequest;
 import com.example.Kouvee.repositories.AnimalSizeRepository;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class AnimalSizeServiceImpl implements AnimalSizeService {
@@ -94,5 +96,14 @@ public class AnimalSizeServiceImpl implements AnimalSizeService {
     private ExampleMatcher getMatcher() {
         return ExampleMatcher.matchingAll()
                 .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+    @Override
+    public Stream<AnimalSize> delete(List<Long> ids) {
+
+        return animalSizeRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(animalSize -> {
+            animalSize.setDeletedAt( new Date());
+            animalSizeRepository.save(animalSize);
+            return Stream.of(animalSize);
+        });
     }
 }

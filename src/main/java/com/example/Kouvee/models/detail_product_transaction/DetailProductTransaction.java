@@ -25,6 +25,8 @@ public class DetailProductTransaction extends BaseEntity<DetailProductTransactio
     @ManyToOne
     private Product product;
 
+//    private Double postPrice;
+
     @Override
     public DetailProductTransactionResponse toResponse() {
         return null;

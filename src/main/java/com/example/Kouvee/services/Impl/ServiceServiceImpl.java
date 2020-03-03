@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.service.Service;
 import com.example.Kouvee.models.service.ServiceRequest;
 import com.example.Kouvee.repositories.ServiceRepository;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @org.springframework.stereotype.Service
 public class ServiceServiceImpl implements ServiceService {
@@ -68,10 +70,9 @@ public class ServiceServiceImpl implements ServiceService {
     public List<Service> searchByKeyword(String keyword) {
         List<Service> services = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = ExampleMatcher.matchingAny()
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        ExampleMatcher nameMatcher = getMatcher();
 
-        Example<Service> serviceExample = Example.of(Service.builder().name(keyword).build(), nameMatcher);
+        Example<Service> serviceExample = getExample(keyword, nameMatcher);
 
         serviceRepository.findAll(serviceExample).stream().filter(service -> service.getDeletedAt() == null).
                 forEach(services::add);
@@ -79,8 +80,32 @@ public class ServiceServiceImpl implements ServiceService {
         return services;
     }
 
+    private Example<Service> getExample(String keyword, ExampleMatcher nameMatcher) {
+        return Example.of(Service.builder().name(keyword).build(), nameMatcher);
+    }
+
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAny()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+
     @Override
     public Page<Service> pagination(Pageable pageable, String keyword) {
-        return serviceRepository.findByDeletedAtIsNull(pageable);
+        if(keyword ==null)
+            return serviceRepository.findByDeletedAtIsNull(pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher();
+            Example<Service> animalSizeExample = getExample(keyword, nameMatcher);
+
+            return serviceRepository.findAll(animalSizeExample, pageable);
+        }
+    }
+    @Override
+    public Stream<Service> delete(List<Long> ids) {
+        return serviceRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(service -> {
+            service.setDeletedAt( new Date());
+            serviceRepository.save(service);
+            return Stream.of(service);
+        });
     }
 }

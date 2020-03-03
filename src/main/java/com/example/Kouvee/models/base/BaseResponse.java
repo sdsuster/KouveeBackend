@@ -17,6 +17,6 @@ public abstract class BaseResponse implements Serializable {
     private String createdBy;
 
     private Date updated;
-
+    
     private String updatedBy;
 }

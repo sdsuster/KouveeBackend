@@ -4,6 +4,7 @@ import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
+import com.example.Kouvee.models.animal.AnimalResponse;
 import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_size.AnimalSizeRequest;
 import com.example.Kouvee.models.animal_size.AnimalSizeResponse;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Api
 @RestController
@@ -87,5 +90,13 @@ public class AnimalSizeController implements BaseController<AnimalSizeRequest, A
         response.setPaging(PagingHelper.of(limit, page));
 
         return response;
+    }
+    @PatchMapping
+    public Response<List<AnimalSizeResponse>> delete(@RequestBody List<Long> ids, @Owner User user){
+        return  ResponseHelper
+                    .ok(animalSizeService.delete(ids)
+                            .flatMap(animalSize -> Stream.of(animalSize.toResponse()))
+                            .collect(Collectors.toList())
+                    );
     }
 }

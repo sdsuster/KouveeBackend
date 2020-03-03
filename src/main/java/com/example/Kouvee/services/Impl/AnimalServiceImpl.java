@@ -2,6 +2,7 @@ package com.example.Kouvee.services.Impl;
 
 import com.example.Kouvee.models.animal.Animal;
 import com.example.Kouvee.models.animal.AnimalRequest;
+import com.example.Kouvee.models.base.BaseEntity;
 import com.example.Kouvee.repositories.AnimalRepository;
 import com.example.Kouvee.services.AnimalService;
 import javassist.NotFoundException;
@@ -17,6 +18,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class AnimalServiceImpl implements AnimalService {
@@ -98,5 +101,15 @@ public class AnimalServiceImpl implements AnimalService {
     @Override
     public Page<Animal> pagination(Pageable pageable, String keyword) {
         return animalRepository.findByDeletedAtIsNull(pageable);
+    }
+
+    @Override
+    public Stream<Animal> delete(List<Long> ids) {
+
+        return animalRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(animal -> {
+            animal.setDeletedAt( new Date());
+            animalRepository.save(animal);
+            return Stream.of(animal);
+        });
     }
 }

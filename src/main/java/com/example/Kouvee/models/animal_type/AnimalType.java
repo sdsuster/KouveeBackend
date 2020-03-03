@@ -16,7 +16,7 @@ import javax.persistence.Entity;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AnimalType extends BaseEntity<AnimalTypeResponse> {
-    @Column(name = AnimalTypeConstant.NAME, unique = true)
+    @Column(name = AnimalTypeConstant.NAME)
     private String name;
 
 

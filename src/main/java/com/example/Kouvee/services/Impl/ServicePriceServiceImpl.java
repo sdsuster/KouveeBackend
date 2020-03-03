@@ -1,5 +1,7 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal_size.AnimalSize;
+import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.service_price.ServicePrice;
 import com.example.Kouvee.models.service_price.ServicePriceRequest;
 import com.example.Kouvee.repositories.ServicePriceRepository;
@@ -8,13 +10,18 @@ import javassist.NotFoundException;
 import lombok.SneakyThrows;
 import org.hibernate.cfg.NotYetImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import javax.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class ServicePriceServiceImpl implements ServicePriceService {
@@ -87,8 +94,51 @@ public class ServicePriceServiceImpl implements ServicePriceService {
         throw new NotYetImplementedException();
     }
 
+
+    private Example<ServicePrice> getExample(String keyword, ExampleMatcher nameMatcher) {
+        return Example.of(ServicePrice.builder()
+                            .service(com.example.Kouvee.models.service.Service.builder().name(keyword).build())
+                            .type(AnimalType.builder().name(keyword).build())
+                            .size(AnimalSize.builder().name(keyword).build()).build(), nameMatcher);
+    }
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAny()
+                .withMatcher("service", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+
     @Override
     public Page<ServicePrice> pagination(Pageable pageable, String keyword) {
         return servicePriceRepository.findByDeletedAtIsNull(pageable);
+    }
+    @Override
+    public Stream<ServicePrice> delete(List<Long> ids) {
+        return servicePriceRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(servicePrice -> {
+            servicePrice.setDeletedAt( new Date());
+            servicePriceRepository.save(servicePrice);
+            return Stream.of(servicePrice);
+        });
+    }
+    public Stream<AnimalType> getAvailableAnimalType(Long id){
+        List<AnimalSize> animalSizes = animalSizeService.all();
+        List<AnimalType> animalTypes = animalTypeService.all();
+        long animalSizesCount = animalSizes.size();
+
+
+        return animalTypes.stream().filter(animalType -> servicePriceRepository
+                        .countByServiceIdAndTypeIdAndDeletedAtNull(id, animalType.getId())<animalSizesCount);
+    }
+    @Transactional
+    public Stream<AnimalSize> getAvailableAnimalSize(Long s_id, Long t_id){
+
+        List<ServicePrice> ser = servicePriceRepository.findAllByServiceIdAndTypeIdAndDeletedAtNull(s_id, t_id).collect(Collectors.toList());
+
+        return animalSizeService.all().stream().filter(animalSize -> {
+            for (ServicePrice sp:
+                 ser) {
+                if (sp.getSize().getId() == animalSize.getId())
+                    return  false;
+            }
+            return true;
+        });
     }
 }

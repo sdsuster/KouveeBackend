@@ -15,7 +15,6 @@ public class PageableHelper {
         }
 
         if(orderBy != null && "desc".compareToIgnoreCase(orderBy) == 0){
-
             return PageRequest.of(offset-1, limit, Sort.by(sortBy).descending());
         }else {
             return PageRequest.of(offset-1, limit, Sort.by(sortBy).ascending());

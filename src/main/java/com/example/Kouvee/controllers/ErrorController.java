@@ -50,7 +50,7 @@ public class ErrorController implements ErrorWebFluxControllerHandler, MessageSo
     }
 
     @ExceptionHandler( DataIntegrityViolationException.class)
-    public Response<Object> validationException(DataIntegrityViolationException e){
+    public Response<Object> validationException(DataIntegrityViolationException e, HttpServletResponse servletResponse){
         getLogger().warn(MethodArgumentNotValidException.class.getName(), e);
         Response<Object> response = new Response<>();
 
@@ -59,6 +59,7 @@ public class ErrorController implements ErrorWebFluxControllerHandler, MessageSo
 
         response.setCode(HttpStatus.CONFLICT.value());
         response.setStatus(HttpStatus.CONFLICT.name());
+        servletResponse.setStatus(HttpServletResponse.SC_CONFLICT);
         Map<String, List<String>> map = new HashMap<>();
         List<String> errList = new ArrayList<>();
         errList.add("Data yang dimasukan tidak unik!" );

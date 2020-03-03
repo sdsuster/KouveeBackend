@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.animal_type.AnimalTypeRequest;
 import com.example.Kouvee.repositories.AnimalTypeRepository;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class AnimalTypeServiceImpl implements AnimalTypeService {
@@ -70,17 +72,41 @@ public class AnimalTypeServiceImpl implements AnimalTypeService {
     public List<AnimalType> searchByKeyword(String keyword) {
         List<AnimalType> animalTypeResponses = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = ExampleMatcher.matchingAll()
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
-        Example<AnimalType> animalTypeExample = Example.of(AnimalType.builder().name(keyword).build(), nameMatcher);
+        ExampleMatcher nameMatcher = getMatcher();
+        Example<AnimalType> animalTypeExample = getExample(keyword, nameMatcher);
         animalTypeRepository.findAll(animalTypeExample).stream().filter(animalType -> animalType.getDeletedAt() == null).
                 forEach(animalTypeResponses::add);
         return animalTypeResponses;
     }
 
+    private Example<AnimalType> getExample(String keyword, ExampleMatcher nameMatcher) {
+        return Example.of(AnimalType.builder().name(keyword).build(), nameMatcher);
+    }
+
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAll()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
+    }
+
     @Override
     public Page<AnimalType> pagination(Pageable pageable, String keyword) {
-        return animalTypeRepository.findByDeletedAtIsNull(pageable);
+        if(keyword ==null)
+            return animalTypeRepository.findByDeletedAtIsNull(pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher();
+            Example<AnimalType> animalSizeExample = getExample(keyword, nameMatcher);
+
+            return animalTypeRepository.findAll(animalSizeExample, pageable);
+        }
+    }
+
+    @Override
+    public Stream<AnimalType> delete(List<Long> ids) {
+        return animalTypeRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(animalSize -> {
+            animalSize.setDeletedAt( new Date());
+            animalTypeRepository.save(animalSize);
+            return Stream.of(animalSize);
+        });
     }
 }
