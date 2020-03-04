@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductResponse extends BaseResponse {
+    private String photoUrl;
+
     private String name;
 
     private double price;

@@ -78,7 +78,7 @@ public class ErrorController implements ErrorWebFluxControllerHandler, MessageSo
         return response;
     }
     @ExceptionHandler(NotFoundException.class)
-    public Response<Object> unAuthorizedException(NotFoundException e){
+    public Response<Object> notFoundException(NotFoundException e, HttpServletResponse servletResponse){
         getLogger().warn(MethodArgumentNotValidException.class.getName(), e);
         Response<Object> response = new Response<>();
         response.setCode(HttpStatus.NOT_FOUND.value());
@@ -88,6 +88,7 @@ public class ErrorController implements ErrorWebFluxControllerHandler, MessageSo
         errList.add(e.getMessage());
         map.put("messages", errList);
         response.setErrors(map);
+        servletResponse.setStatus(HttpServletResponse.SC_NOT_FOUND);
         return response;
     }
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

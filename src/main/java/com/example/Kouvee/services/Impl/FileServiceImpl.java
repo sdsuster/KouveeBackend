@@ -1,0 +1,56 @@
+package com.example.Kouvee.services.Impl;
+
+import com.example.Kouvee.constants.APIConstant;
+import com.example.Kouvee.services.FileService;
+import com.example.Kouvee.utils.ImageFormating;
+import org.apache.tomcat.util.http.fileupload.IOUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.NoSuchFileException;
+
+@Service
+public class FileServiceImpl implements FileService {
+
+    private static final String BASE_PATH = System.getProperty("user.dir") + "\\storage\\";
+
+    public static final String USER_PROFILE_PICS_FILE_DIR = "user-images";
+    public static final String PRODUCT_PICS_FILE_DIR = "product-images";
+
+    @Override
+    public String uploadImage(MultipartFile file, String dir, String fileName) throws Exception {
+        String folderPath = BASE_PATH + File.separator + dir ;
+        try {
+            ImageFormating.startAndSave(file.getInputStream(), folderPath, fileName);
+            return StringUtils.cleanPath(APIConstant.FILE + File.separator + dir + File.separator + fileName + '.' + "jpg");
+        }catch (NoSuchFileException e){
+            new File(folderPath).mkdirs();
+            e.printStackTrace();
+            throw  e;
+        }
+        catch (Exception e){
+            e.printStackTrace();
+            throw e;
+        }
+    }
+
+    @Override
+    public byte[] downloadFile(String dir, String fileName) throws IOException {
+        String path = BASE_PATH + File.separator + dir + File.separator + fileName;
+        File file = new File(path);
+
+        if (!file.exists()) return null;
+
+        InputStream in = new FileInputStream(file);
+        byte[] buf = {};
+        IOUtils.readFully(in, buf);
+        return buf;
+    }
+
+}

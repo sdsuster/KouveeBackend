@@ -7,6 +7,9 @@ public class APIConstant {
     public static final String REGISTER = "/register";
     public static final String PAGINATION = "/page";
     public static final String AVAILABLE = "/available";
+    public static final String FILE = "/file";
+    public static final String FILE_UPLOAD =  "/upload";
+    public static final String IMAGE_UPLOAD = FILE_UPLOAD + "/image";
 
     public static final String AVAILABLE_SERVICE_PRICE__ANIMAL_TYPE = AVAILABLE+"/animal-type/{id}";
     public static final String AVAILABLE_SERVICE_PRICE__ANIMAL_SIZE = AVAILABLE+"/animal-size/{id}/{id_type}";
@@ -24,6 +27,7 @@ public class APIConstant {
     public static final String SUPPLIER = API+"/supplier";
 
     public static final String PRODUCT = API+"/product";
+    public static final String PRODUCT_UPLOAD_IMAGE = IMAGE_UPLOAD + "/product/{id}";
 
     public static final String SERVICE = API+"/service";
 

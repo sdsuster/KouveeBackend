@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.product.Product;
 import com.example.Kouvee.models.product.ProductRequest;
 import com.example.Kouvee.repositories.ProductRepository;
@@ -12,11 +13,13 @@ import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -25,6 +28,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired
     SupplierServiceImpl supplierService;
+
+    @Autowired
+    FileServiceImpl fileService;
 
 
     @Override
@@ -88,10 +94,9 @@ public class ProductServiceImpl implements ProductService {
     public List<Product> searchByKeyword(String keyword) {
         List<Product> products = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = ExampleMatcher.matchingAny()
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        ExampleMatcher nameMatcher = getMatcher();
 
-        Example<Product> productExample = Example.of(Product.builder().name(keyword).build(), nameMatcher);
+        Example<Product> productExample = getExample(keyword, nameMatcher);
 
         productRepository.findAll(productExample).stream().filter(supplier -> supplier.getDeletedAt() == null).
                 forEach(products::add);
@@ -99,8 +104,43 @@ public class ProductServiceImpl implements ProductService {
         return products;
     }
 
+    private Example<Product> getExample(String keyword, ExampleMatcher nameMatcher) {
+        return Example.of(Product.builder().name(keyword).build(), nameMatcher);
+    }
+
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAny()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+
+
     @Override
     public Page<Product> pagination(Pageable pageable, String keyword) {
-        return productRepository.findByDeletedAtIsNull(pageable);
+        if(keyword ==null)
+            return productRepository.findByDeletedAtIsNull(pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher();
+            Example<Product> animalSizeExample = getExample(keyword, nameMatcher);
+
+            return productRepository.findAll(animalSizeExample, pageable);
+        }
+    }
+
+    @Override
+    public Stream<Product> delete(List<Long> ids) {
+
+        return productRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(product -> {
+            product.setDeletedAt( new Date());
+            productRepository.save(product);
+            return Stream.of(product);
+        });
+    }
+
+    @Override
+    public Product uploadImage(MultipartFile file, Long id) throws Exception{
+        Product product = productRepository.findByIdAndDeletedAtIsNull(id);
+        String path = fileService.uploadImage(file, FileServiceImpl.PRODUCT_PICS_FILE_DIR, product.getId().toString());
+        product.setPhotoUrl(path);
+        return product;
     }
 }
