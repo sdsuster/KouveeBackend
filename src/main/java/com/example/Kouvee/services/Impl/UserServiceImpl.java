@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.supplier.Supplier;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserRequest;
 import com.example.Kouvee.models.user.UserResponse;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -102,11 +104,7 @@ public class UserServiceImpl implements UserService {
     public List<User> searchByKeyword(String keyword) {
         List<User> supplierResponses = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = ExampleMatcher.matchingAny()
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("address", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("email", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("telephone", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        ExampleMatcher nameMatcher = getMatcher();
 
         User userExample = User.builder().telephone(keyword)
                 .email(keyword)
@@ -122,9 +120,51 @@ public class UserServiceImpl implements UserService {
         return supplierResponses;
     }
 
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAny()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("address", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("email", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("telephone", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+
     @Override
     public Page<User> pagination(Pageable pageable, String keyword) {
-        return userRepository.findByDeletedAtIsNull(pageable);
+        if(keyword ==null)
+            return userRepository.findByDeletedAtIsNull(pageable);
+        else {
+            return getUsers(pageable, keyword);
+        }
     }
+    public Page<User> paginationAll(Pageable pageable, String keyword) {
+        if(keyword ==null)
+            return userRepository.findAll(pageable);
+        else {
+            return getUsers(pageable, keyword);
+        }
+    }
+
+    private Page<User> getUsers(Pageable pageable, String keyword) {
+        ExampleMatcher nameMatcher = getMatcher();
+        User userExample = User.builder().telephone(keyword)
+                .email(keyword)
+                .address(keyword)
+                .build();
+        userExample.setName(keyword);
+
+        Example<User> userExample1 = Example.of(userExample, nameMatcher);
+
+        return userRepository.findAll(userExample1, pageable);
+    }
+
+    @Override
+    public Stream<User> delete(List<Long> ids) {
+        return userRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(supplier -> {
+            supplier.setDeletedAt( new Date());
+            userRepository.save(supplier);
+            return Stream.of(supplier);
+        });
+    }
+
 
 }

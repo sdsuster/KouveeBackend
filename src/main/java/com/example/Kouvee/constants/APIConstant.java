@@ -1,5 +1,7 @@
 package com.example.Kouvee.constants;
 
+import com.example.Kouvee.services.Impl.FileServiceImpl;
+
 public class APIConstant {
     public static final String API = "/api";
     public static final String SAMPLE = API + "/sample";
@@ -13,6 +15,8 @@ public class APIConstant {
 
     public static final String AVAILABLE_SERVICE_PRICE__ANIMAL_TYPE = AVAILABLE+"/animal-type/{id}";
     public static final String AVAILABLE_SERVICE_PRICE__ANIMAL_SIZE = AVAILABLE+"/animal-size/{id}/{id_type}";
+
+    public static final String GET_IMAGE_FILE = "/{dir}/{fileName}";
 
 
     public static final String BASE_ID = "/{id}";
@@ -34,4 +38,5 @@ public class APIConstant {
     public static final String SERVICE_PRICE = API+"/service-price";
 
     public static final String USER = API + "/user";
+    public static final String MEMBER_PAGINATION = "/page/member";
 }

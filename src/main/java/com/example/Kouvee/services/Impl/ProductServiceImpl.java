@@ -141,6 +141,6 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findByIdAndDeletedAtIsNull(id);
         String path = fileService.uploadImage(file, FileServiceImpl.PRODUCT_PICS_FILE_DIR, product.getId().toString());
         product.setPhotoUrl(path);
-        return product;
+        return productRepository.save(product);
     }
 }

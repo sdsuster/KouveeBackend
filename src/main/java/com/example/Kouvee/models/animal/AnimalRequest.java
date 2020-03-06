@@ -12,5 +12,5 @@ public class AnimalRequest extends AnimaliaRequest {
 
     private Long type;
     private Long size;
-
+    private Long user;
 }

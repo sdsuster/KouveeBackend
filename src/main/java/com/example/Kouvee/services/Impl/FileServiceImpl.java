@@ -28,7 +28,7 @@ public class FileServiceImpl implements FileService {
         String folderPath = BASE_PATH + File.separator + dir ;
         try {
             ImageFormating.startAndSave(file.getInputStream(), folderPath, fileName);
-            return StringUtils.cleanPath(APIConstant.FILE + File.separator + dir + File.separator + fileName + '.' + "jpg");
+            return StringUtils.cleanPath(APIConstant.FILE + File.separator + dir + File.separator + fileName );
         }catch (NoSuchFileException e){
             new File(folderPath).mkdirs();
             e.printStackTrace();
@@ -42,14 +42,15 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public byte[] downloadFile(String dir, String fileName) throws IOException {
-        String path = BASE_PATH + File.separator + dir + File.separator + fileName;
+        String path = BASE_PATH + File.separator + dir + File.separator + fileName + ".jpg";
         File file = new File(path);
 
         if (!file.exists()) return null;
 
         InputStream in = new FileInputStream(file);
-        byte[] buf = {};
+        byte[] buf = new byte[in.available()];
         IOUtils.readFully(in, buf);
+        in.read(buf);
         return buf;
     }
 

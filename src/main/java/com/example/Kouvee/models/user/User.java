@@ -30,6 +30,10 @@ public class User extends Animalia<UserResponse> implements UserDetails {
     @Column(name = UserConstant.USERNAME, unique = true, updatable = false)
     private String username;
 
+    @Builder.Default()
+    @Column(name = UserConstant.AVATAR_URL)
+    private String photoUrl = "/file/user-images/default";
+
     @NotNull
     @Column(name = UserConstant.PASSWORD)
     private String password;

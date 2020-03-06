@@ -4,6 +4,7 @@ import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.animalia.Animalia;
 import com.example.Kouvee.models.animalia.AnimaliaResponse;
+import com.example.Kouvee.models.user.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,6 +31,9 @@ public class Animal extends Animalia<AnimalResponse> {
     @NotNull
     private AnimalSize size;
 
+    @ManyToOne(targetEntity = User.class)
+    private User user;
+
 
     @Override
     public AnimalResponse toResponse() {
@@ -37,6 +41,13 @@ public class Animal extends Animalia<AnimalResponse> {
         BeanUtils.copyProperties(this, animalResponse);
         animalResponse.setSize(getSize().toResponse());
         animalResponse.setType(getType().toResponse());
+        if(getUser() != null){
+
+            animalResponse.setUser(getUser().getName());
+        }else {
+            animalResponse.setUser("-");
+        }
+
         return animalResponse;
     }
 }

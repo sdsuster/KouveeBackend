@@ -1,5 +1,6 @@
 package com.example.Kouvee.services;
 
+import com.example.Kouvee.models.user.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

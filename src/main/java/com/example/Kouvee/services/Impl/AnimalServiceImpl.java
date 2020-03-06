@@ -2,7 +2,9 @@ package com.example.Kouvee.services.Impl;
 
 import com.example.Kouvee.models.animal.Animal;
 import com.example.Kouvee.models.animal.AnimalRequest;
+import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.base.BaseEntity;
+import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.repositories.AnimalRepository;
 import com.example.Kouvee.services.AnimalService;
 import javassist.NotFoundException;
@@ -32,6 +34,9 @@ public class AnimalServiceImpl implements AnimalService {
     @Autowired
     AnimalSizeServiceImpl animalSizeService;
 
+    @Autowired
+    UserServiceImpl userService;
+
     public static final String NOT_FOUND_MSG = "Hewan tidak ditemukan!";
 
     @Override
@@ -53,9 +58,17 @@ public class AnimalServiceImpl implements AnimalService {
         Animal animal = Animal.builder()
                 .size(animalSizeService.find(obj.getSize()))
                 .type(animalTypeService.find(obj.getType()))
+
                 .build();
         animal.setBirthDate(obj.getBirthDate());
         animal.setName(obj.getName());
+        try{
+            User user = userService.find(obj.getUser());
+            animal.setUser(user);
+        }catch (Exception ignored){
+
+        }
+
         return animalRepository.save(animal);
     }
 
@@ -86,8 +99,7 @@ public class AnimalServiceImpl implements AnimalService {
     public List<Animal> searchByKeyword(String keyword) {
         List<Animal> animals = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = ExampleMatcher.matchingAll()
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        ExampleMatcher nameMatcher = getMatcher();
 
         Animal animalExample = Animal.builder().build();
         animalExample.setName(keyword);
@@ -98,18 +110,34 @@ public class AnimalServiceImpl implements AnimalService {
         return animals;
     }
 
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAll()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+
+
     @Override
     public Page<Animal> pagination(Pageable pageable, String keyword) {
-        return animalRepository.findByDeletedAtIsNull(pageable);
+        if(keyword ==null)
+            return animalRepository.findByDeletedAtIsNull(pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher();
+            Animal animalExample = Animal.builder().build();
+            animalExample.setName(keyword);
+
+            Example<Animal> animalExample1 = Example.of(animalExample, nameMatcher);
+
+            return animalRepository.findAll(animalExample1, pageable);
+        }
     }
 
     @Override
     public Stream<Animal> delete(List<Long> ids) {
 
-        return animalRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(animal -> {
-            animal.setDeletedAt( new Date());
-            animalRepository.save(animal);
-            return Stream.of(animal);
+        return animalRepository.findByIdInAndDeletedAtIsNull(ids).stream().flatMap(animalSize -> {
+            animalSize.setDeletedAt( new Date());
+            animalRepository.save(animalSize);
+            return Stream.of(animalSize);
         });
     }
 }
