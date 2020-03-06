@@ -94,14 +94,30 @@ public class UserController implements BaseController<UserRequest, UserResponse>
     }
     @GetMapping(APIConstant.MEMBER_PAGINATION)
     public Response<List<UserResponse>> allMember(@RequestParam(required = false) String sortBy,
-                                                @RequestParam(required = false) String orderBy,
-                                                @RequestParam(defaultValue = "1") int offset,
-                                                @RequestParam(defaultValue = "25") int limit,
-                                                @RequestParam(required = false) String keyword,
-                                                @Owner User user) {
+                                                  @RequestParam(required = false) String orderBy,
+                                                  @RequestParam(defaultValue = "1") int offset,
+                                                  @RequestParam(defaultValue = "25") int limit,
+                                                  @RequestParam(required = false) String keyword,
+                                                  @Owner User user) {
         Page<User> page = userService.paginationAll(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<UserResponse> responseList = new ArrayList<>();
         page.filter(user1 -> user1.getRole().getName().equals("Customer")).forEach(o -> responseList.add(o.toResponse()));
+
+        Response<List<UserResponse>> response = ResponseHelper.ok(responseList);
+        response.setPaging(PagingHelper.of(limit, page));
+
+        return response;
+    }
+    @GetMapping(APIConstant.STAFF_PAGINATION)
+    public Response<List<UserResponse>> allStaff(@RequestParam(required = false) String sortBy,
+                                                  @RequestParam(required = false) String orderBy,
+                                                  @RequestParam(defaultValue = "1") int offset,
+                                                  @RequestParam(defaultValue = "25") int limit,
+                                                  @RequestParam(required = false) String keyword,
+                                                  @Owner User user) {
+        Page<User> page = userService.paginationAll(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
+        List<UserResponse> responseList = new ArrayList<>();
+        page.filter(user1 -> !user1.getRole().getName().equals("Customer")  && !user1.getRole().getName().equals("NonAccount") ).forEach(o -> responseList.add(o.toResponse()));
 
         Response<List<UserResponse>> response = ResponseHelper.ok(responseList);
         response.setPaging(PagingHelper.of(limit, page));
@@ -116,4 +132,5 @@ public class UserController implements BaseController<UserRequest, UserResponse>
                         .collect(Collectors.toList())
                 );
     }
+
 }

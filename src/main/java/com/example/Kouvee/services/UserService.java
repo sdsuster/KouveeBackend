@@ -15,4 +15,5 @@ public interface UserService  extends BaseService<UserRequest, User>{
     UserResponse createUser(UserRequest userRequest);
     UserResponse login(UserRequest user);
     Stream<User> delete(List<Long> ids);
+    User setRole(Long id, String to);
 }

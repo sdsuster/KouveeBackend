@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.role.Role;
 import com.example.Kouvee.models.supplier.Supplier;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserRequest;
@@ -164,6 +165,16 @@ public class UserServiceImpl implements UserService {
             userRepository.save(supplier);
             return Stream.of(supplier);
         });
+    }
+
+    @Override
+    @SneakyThrows
+    public User setRole(Long id, String to) {
+        User user = userRepository.findById(id).get();
+        Role role = roleRepository.getOneByNameIs(to);
+        if(role == null) throw new NotFoundException(NOT_FOUND_MSG);
+        user.setRole(role);
+        return userRepository.save(user);
     }
 
 

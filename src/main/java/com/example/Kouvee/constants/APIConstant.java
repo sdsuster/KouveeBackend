@@ -38,5 +38,8 @@ public class APIConstant {
     public static final String SERVICE_PRICE = API+"/service-price";
 
     public static final String USER = API + "/user";
+    public static final String ADMIN = API + "/admin";
+    public static final String SET_ROLE = "/role/{id}/{to}";
     public static final String MEMBER_PAGINATION = "/page/member";
+    public static final String STAFF_PAGINATION = "/page/staff";
 }
