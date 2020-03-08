@@ -31,6 +31,7 @@ public class UploadFileController {
             Product product = productService.uploadImage(file, id);
             return ResponseHelper.ok(product.toResponse());
         }catch (Exception e){
+            e.printStackTrace();
             servletResponse.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
             return ResponseHelper.status(HttpStatus.NOT_MODIFIED);
         }

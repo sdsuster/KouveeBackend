@@ -13,10 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ProcurementRequest{
 
-    long supplier;
+    Long supplier;
 
-    String noPO;
-
-    private List<Long> detailProcurementList;
 
 }

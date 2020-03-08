@@ -1,0 +1,22 @@
+runtime: java
+env: flex
+runtime_config:
+  jdk: openjdk8
+handlers:
+  - url: /.*
+    script: this field is required, but ignored
+
+manual_scaling:
+  instances: 1
+
+beta_settings:
+  cloud_sql_instances: t-science-253809:australia-southeast1:kouvee-p3l=tcp:3306
+
+
+env_variables:
+  SPRING_PROFILES_ACTIVE: "gcp"
+  BUCKET_NAME: "t-science-253809.appspot.com"
+
+resources:
+  memory_gb: 2.3
+

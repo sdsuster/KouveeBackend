@@ -32,6 +32,9 @@ public class ProductServiceImpl implements ProductService {
     @Autowired
     FileServiceImpl fileService;
 
+    @Autowired
+    ProcurementServiceImpl procurementService;
+
 
     @Override
     @SneakyThrows
@@ -72,7 +75,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = Optional.ofNullable(productRepository.findByIdAndDeletedAtIsNull(id)).orElse(null);
         if(product == null){
 
-            throw new NotFoundException("Tipe hewan tidak ditemukan!");
+            throw new NotFoundException("Produk tidak ditemukan!");
         }else {
             product.setName(obj.getName());
             product.setMinimum(obj.getMinimum());
