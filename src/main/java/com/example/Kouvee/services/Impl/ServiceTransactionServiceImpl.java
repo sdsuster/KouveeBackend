@@ -1,46 +1,145 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.cart.ProductCart;
+import com.example.Kouvee.models.cart.ServiceCart;
+import com.example.Kouvee.models.detail_product_transaction.DetailProductTransaction;
+import com.example.Kouvee.models.detail_service_transaction.DetailServiceTransaction;
+import com.example.Kouvee.models.product_transaction.ProductTransaction;
+import com.example.Kouvee.models.product_transaction.ProductTransactionRequest;
 import com.example.Kouvee.models.service_transaction.ServiceTransaction;
-import com.example.Kouvee.models.service_transaction.ServiceTransactionResponse;
+import com.example.Kouvee.models.service_transaction.ServiceTransactionRequest;
+import com.example.Kouvee.models.user.User;
+import com.example.Kouvee.models.utils.Scheme;
+import com.example.Kouvee.repositories.ServiceTransactionRepository;
 import com.example.Kouvee.services.ServiceTransactionService;
+import javassist.NotFoundException;
+import lombok.SneakyThrows;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+@Service
 public class ServiceTransactionServiceImpl implements ServiceTransactionService {
+    @Autowired
+    ServiceTransactionRepository serviceTransactionRepository;
+
+    @Autowired
+    SchemeServiceImpl schemeService;
+
     @Override
-    public ServiceTransactionResponse find(Long id) {
+    @SneakyThrows
+    public ServiceTransaction find(Long id) {
+
+        return Optional.ofNullable(serviceTransactionRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException("Ukuran hewan tidak ditemukan!"));
+    }
+
+    @Override
+    @SneakyThrows
+    public ServiceTransaction delete(Long id) {
+        ServiceTransaction serviceTransaction = Optional.ofNullable(serviceTransactionRepository.findByIdAndDeletedAtIsNull(id)).orElse(null);
+        if(serviceTransaction == null){
+
+            throw new NotFoundException("Ukuran hewan tidak ditemukan!");
+        }else {
+            serviceTransaction.setDeletedAt(new Date());
+        }
+        return serviceTransactionRepository.save(serviceTransaction);
+    }
+
+    @Override
+    public ServiceTransaction store(ServiceTransactionRequest obj) {
         return null;
     }
 
     @Override
-    public ServiceTransactionResponse delete(Long id) {
+    public ServiceTransaction update(Long id, ServiceTransactionRequest obj) {
         return null;
     }
 
+    @Transactional
+    public ServiceTransaction store(User user) throws NotFoundException{
+        ServiceCart serviceCart = user.getServiceCart();
+        ServiceTransaction serviceTransaction = ServiceTransaction.builder().build();
+        if(serviceCart.getServiceCarts() == null || serviceCart.getServiceCarts().size() == 0){
+            throw new NotFoundException("Tidak ada produk di keranjang");
+        }
+
+        List<DetailServiceTransaction> productTransactions = serviceCart.getServiceCarts().stream().flatMap(detailProductCart -> Stream.of(
+                DetailServiceTransaction.builder()
+                        .servicePrice(detailProductCart.getServicePrice())
+                        .totalItem(detailProductCart.getTotalItem())
+                        .serviceTransaction(serviceTransaction).build()
+        )).collect(Collectors.toList());
+
+        serviceTransaction.setDetailServiceTransactionList(productTransactions);
+        serviceTransaction.setCustomerService(user);
+        serviceTransaction.setNo(generatePO());
+
+        return serviceTransaction;
+    }
+
+    private String generatePO(){
+        Scheme scheme = schemeService.get();
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyyMMdd");
+        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Jakarta"));
+        String dateFormatted = simpleDateFormat.format(calendar.getTime());
+
+        String po = String.format("%s-%s-%02d", "LY", dateFormatted, scheme.getPO_Transaction());
+        scheme.setPO_Transaction(scheme.getPO_Transaction() + 1);
+
+        return po;
+    }
     @Override
-    public ServiceTransactionResponse store(ServiceTransaction obj) {
-        return null;
+    public List<ServiceTransaction> all() {
+
+        List<ServiceTransaction> transactions = new ArrayList<>();
+        List<ServiceTransaction> serviceTransactionList = serviceTransactionRepository.findByDeletedAtIsNull();
+        serviceTransactionList.forEach(transaction -> transactions.add(transaction));
+        return transactions;
     }
 
     @Override
-    public ServiceTransactionResponse update(Long id, ServiceTransaction obj) {
-        return null;
+    public List<ServiceTransaction> searchByKeyword(String keyword) {
+
+        ExampleMatcher nameMatcher = getMatcher();
+        Example<ServiceTransaction> example = getExample(keyword, nameMatcher);
+
+        return serviceTransactionRepository.findAll(example);
     }
 
     @Override
-    public List<ServiceTransactionResponse> all() {
-        return null;
+    public Page<ServiceTransaction> pagination(Pageable pageable, String keyword) {
+
+
+        if(keyword ==null)
+            return serviceTransactionRepository.findByDeletedAtIsNull(pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher();
+            Example<ServiceTransaction> example = getExample(keyword, nameMatcher);
+
+            return serviceTransactionRepository.findAll(example, pageable);
+        }
     }
 
-    @Override
-    public List<ServiceTransactionResponse> searchByKeyword(String keyword) {
-        return null;
+
+    private Example<ServiceTransaction> getExample(String keyword, ExampleMatcher nameMatcher) {
+        ServiceTransaction serviceTransaction = ServiceTransaction.builder().build();
+        serviceTransaction.setNo(keyword);
+        return Example.of(serviceTransaction, nameMatcher);
     }
 
-    @Override
-    public Page<ServiceTransactionResponse> pagination(Pageable pageable, String keyword) {
-        return null;
+
+    private ExampleMatcher getMatcher() {
+        return ExampleMatcher.matchingAll()
+                .withMatcher("no", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
     }
 }

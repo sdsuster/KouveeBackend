@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
 
@@ -19,15 +20,23 @@ public class DetailProcurement extends BaseEntity<DetailProcurementResponse> {
     @Column(name = DetailProcurementConstant.TOTAL_ITEM)
     private long totalItem;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+    @Column(name = DetailProcurementConstant.PRICE_AT_TIME)
+    private Double priceAtTime;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn
     private Procurement procurement;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Product product;
 
     @Override
     public DetailProcurementResponse toResponse() {
-        return null;
+        DetailProcurementResponse detailProcurementResponse = DetailProcurementResponse.builder()
+                .product(product.toResponse())
+                .procurement(procurement.toResponse())
+                .build();
+        BeanUtils.copyProperties(this, detailProcurementResponse, "procurement", "product");
+        return detailProcurementResponse;
     }
 }

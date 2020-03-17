@@ -12,6 +12,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.ManyToOne;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.PositiveOrZero;
 
 
 @Entity
@@ -32,11 +33,16 @@ public class Product extends BaseEntity<ProductResponse> {
     @NotNull
     private double price;
 
+    @Column(name = ProductConstant.SUPPLIER_PRICE)
+    @NotNull
+    private double supplierPrice;
+
     @Column(name = ProductConstant.TOTALSOLD)
     private long totalSold;
 
     @Column(name = ProductConstant.STOCK)
     @NotNull
+    @PositiveOrZero
     private long stock;
 
     @Column(name = ProductConstant.MINIMUM)

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DetailProcurementRequest{
-    private long totalItem;
+    private Long totalItem;
 
     private Long procurement;
 

@@ -92,6 +92,8 @@ public class UserServiceImpl implements UserService {
 
         user.setName(obj.getName());
         user.setBirthDate(obj.getBirthDate());
+        user.setTelephone(obj.getTelephone());
+        user.setAddress(obj.getAddress());
 
         return userRepository.save(user);
     }

@@ -2,6 +2,7 @@ package com.example.Kouvee.models.procurement;
 
 import com.example.Kouvee.models.base.BaseResponse;
 import com.example.Kouvee.models.detail_producrement.DetailProcurement;
+import com.example.Kouvee.models.detail_producrement.DetailProcurementResponse;
 import com.example.Kouvee.models.supplier.Supplier;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +21,7 @@ public class ProcurementResponse extends BaseResponse {
 
     String noPO;
 
-    private List<DetailProcurement> detailProcurementList;
+    private List<DetailProcurementResponse> detailProcurementList;
 
     Long totalProduct = 0L;
 

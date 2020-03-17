@@ -9,4 +9,5 @@ public class TransactionConstant {
     public static final String CS_ID = "cs_id";
     public static final String NAME = "name";
     public static final String ADDRESS = "address";
+    public static final String TOTAL = "total";
 }

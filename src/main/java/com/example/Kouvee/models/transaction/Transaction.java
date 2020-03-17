@@ -38,4 +38,7 @@ public abstract class Transaction<T extends TransactionResponse> extends BaseEnt
     @ManyToOne()
     @JoinColumn(name = TransactionConstant.CS_ID)
     private User customerService;
+
+    @Column(name = TransactionConstant.TOTAL)
+    private double total;
 }

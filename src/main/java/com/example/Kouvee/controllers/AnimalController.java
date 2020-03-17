@@ -87,7 +87,7 @@ public class AnimalController implements BaseController<AnimalRequest, AnimalRes
 
         Page<Animal> page = animalService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<AnimalResponse> responseList = new ArrayList<>();
-        page.filter(animalSize -> animalSize.getDeletedAt() == null).forEach(o -> responseList.add(o.toResponse()));
+        page.filter(animal -> animal.getDeletedAt() == null ).forEach(o -> responseList.add(o.toResponse()));
 
         Response<List<AnimalResponse>> response = ResponseHelper.ok(responseList);
         response.setPaging(PagingHelper.of(limit, page));

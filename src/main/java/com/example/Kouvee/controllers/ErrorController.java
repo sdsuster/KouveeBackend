@@ -5,6 +5,7 @@ package com.example.Kouvee.controllers;
 import com.blibli.oss.common.error.ErrorWebFluxControllerHandler;
 import com.blibli.oss.common.error.Errors;
 import com.blibli.oss.common.response.Response;
+import com.example.Kouvee.exceptions.InvalidOrderItemException;
 import com.example.Kouvee.exceptions.Unauthorized;
 import javassist.NotFoundException;
 import lombok.Getter;
@@ -89,6 +90,20 @@ public class ErrorController implements ErrorWebFluxControllerHandler, MessageSo
         map.put("messages", errList);
         response.setErrors(map);
         servletResponse.setStatus(HttpServletResponse.SC_NOT_FOUND);
+        return response;
+    }
+    @ExceptionHandler(InvalidOrderItemException.class)
+    public Response<Object> invalidOrderItem(InvalidOrderItemException e, HttpServletResponse servletResponse){
+        getLogger().warn(MethodArgumentNotValidException.class.getName(), e);
+        Response<Object> response = new Response<>();
+        response.setCode(HttpStatus.BAD_REQUEST.value());
+        response.setStatus(HttpStatus.BAD_REQUEST.name());
+        Map<String, List<String>> map = new HashMap<>();
+        List<String> errList = new ArrayList<>();
+        errList.add(e.getMessage());
+        map.put("messages", errList);
+        response.setErrors(map);
+        servletResponse.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         return response;
     }
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

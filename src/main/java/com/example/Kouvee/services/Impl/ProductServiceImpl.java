@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -127,6 +128,10 @@ public class ProductServiceImpl implements ProductService {
 
             return productRepository.findAll(animalSizeExample, pageable);
         }
+    }
+    @Transactional
+    public List<Product> pagination( Long idsupplier) {
+        return productRepository.findBySupplierIdAndDeletedAtIsNullOrderByName(idsupplier);
     }
 
     @Override

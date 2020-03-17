@@ -8,4 +8,5 @@ public class ProcurementConstant {
     public static final String N_PRODUCT ="total_product";
     public static final String TOTAL = "total";
     public static final String IS_DONE = "is_done";
+    public static final String CONFIRMATION_DATE = "confirmation_date";
 }

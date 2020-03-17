@@ -111,7 +111,7 @@ public class AnimalServiceImpl implements AnimalService {
     }
 
     private ExampleMatcher getMatcher() {
-        return ExampleMatcher.matchingAll()
+        return ExampleMatcher.matchingAny()
                 .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
     }
 

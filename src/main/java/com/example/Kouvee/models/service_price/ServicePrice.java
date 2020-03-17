@@ -24,9 +24,11 @@ public class ServicePrice extends BaseEntity<ServicePriceResponse> {
     private Service service;
 
     @ManyToOne(targetEntity = AnimalSize.class)
+    @JoinColumn(name = ServicePriceConstant.ANIMAL_SIZE_ID)
     private AnimalSize size;
 
     @ManyToOne(targetEntity = AnimalType.class)
+    @JoinColumn(name = ServicePriceConstant.ANIMAL_TYPE_ID)
     private AnimalType type;
 
     @Override

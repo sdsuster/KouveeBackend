@@ -42,10 +42,7 @@ public class Animal extends Animalia<AnimalResponse> {
         animalResponse.setSize(getSize().toResponse());
         animalResponse.setType(getType().toResponse());
         if(getUser() != null){
-
-            animalResponse.setUser(getUser().getName());
-        }else {
-            animalResponse.setUser("-");
+            animalResponse.setUser(getUser().toResponse());
         }
 
         return animalResponse;

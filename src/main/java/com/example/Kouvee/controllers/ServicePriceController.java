@@ -98,6 +98,32 @@ public class ServicePriceController implements BaseController<ServicePriceReques
 
         return response;
     }
+    @GetMapping(APIConstant.SERVICE_PRICE_ANIMAL_PAGE)
+    public Response<List<ServicePriceResponse>> all(@PathVariable Long id,
+                                                    @RequestParam(required = false) String sortBy,
+                                                    @RequestParam(required = false) String orderBy,
+                                                    @RequestParam(defaultValue = "1") int offset,
+                                                    @RequestParam(defaultValue = "25") int limit,
+                                                    @RequestParam(required = false) String keyword,
+                                                    @Owner User user) {
+        Page<ServicePrice> page = servicePriceService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), id, keyword);
+//        List<ServicePriceResponse> responseList = new ArrayList<>();
+//        page.stream().distinct()
+//                .filter(servicePrice -> servicePrice.getType().getDeletedAt() == null &&
+//                        servicePrice.getService().getDeletedAt() == null &&
+//                        servicePrice.getSize().getDeletedAt() == null)
+//                .filter(servicePrice -> keyword == null || (servicePrice.getType().getName().toLowerCase().contains(keyword) ||
+//                        servicePrice.getService().getName().toLowerCase().contains(keyword)||
+//                        servicePrice.getSize().getName().toLowerCase().contains(keyword)))
+//                .forEach(o -> responseList.add(o.toResponse()));
+
+        Response<List<ServicePriceResponse>> response = ResponseHelper.ok(page.get()
+                    .flatMap(servicePrice -> Stream.of(servicePrice.toResponse()))
+                    .collect(Collectors.toList()));
+        response.setPaging(PagingHelper.of(limit, page));
+
+        return response;
+    }
     @PatchMapping
     public Response<List<ServicePriceResponse>> delete(@RequestBody List<Long> ids, @Owner User user){
         return  ResponseHelper

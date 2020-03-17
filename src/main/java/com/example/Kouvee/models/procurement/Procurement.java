@@ -12,7 +12,10 @@ import lombok.experimental.FieldNameConstants;
 import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Entity
 @Data
@@ -39,13 +42,23 @@ public class Procurement extends BaseEntity<ProcurementResponse> {
     @Column(name = ProcurementConstant.IS_DONE)
     Boolean done = false;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = ProcurementConstant.PRODUCREMENT_MAP_DETAIL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = ProcurementConstant.PRODUCREMENT_MAP_DETAIL, cascade = CascadeType.ALL)
     private List<DetailProcurement> detailProcurementList;
+
+    @Column(name = ProcurementConstant.CONFIRMATION_DATE)
+    private Date confirmationDate;
 
     @Override
     public ProcurementResponse toResponse() {
         ProcurementResponse procurement = new ProcurementResponse();
         BeanUtils.copyProperties(this, procurement, "detailProcurementList");
+
+        return procurement;
+    }
+    public ProcurementResponse toResponseWithDetail() {
+        ProcurementResponse procurement = new ProcurementResponse();
+        BeanUtils.copyProperties(this, procurement, "detailProcurementList");
+        procurement.setDetailProcurementList(detailProcurementList.stream().flatMap(detailProcurement -> Stream.of(detailProcurement.toResponse())).collect(Collectors.toList()));
 
         return procurement;
     }

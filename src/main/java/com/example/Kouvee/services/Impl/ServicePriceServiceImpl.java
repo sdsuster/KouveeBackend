@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.animal.Animal;
 import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.service_price.ServicePrice;
@@ -33,6 +34,9 @@ public class ServicePriceServiceImpl implements ServicePriceService {
 
     @Autowired
     AnimalSizeServiceImpl animalSizeService;
+    @Autowired
+    AnimalServiceImpl animalService;
+
 
     @Autowired
     ServiceServiceImpl serviceService;
@@ -109,6 +113,16 @@ public class ServicePriceServiceImpl implements ServicePriceService {
     @Override
     public Page<ServicePrice> pagination(Pageable pageable, String keyword) {
         return servicePriceRepository.findByDeletedAtIsNull(pageable);
+    }
+    @Override
+    @Transactional
+    public Page<ServicePrice> pagination(Pageable pageable, Long animalId, String keyword) {
+        Animal animal = animalService.find(animalId);
+        String bufKey = keyword == null? "":keyword;
+        return servicePriceRepository.findAllByServiceNameContainsAndTypeIdAndSizeIdAndDeletedAtNull(bufKey,
+                animal.getType().getId(),
+                animal.getSize().getId(),
+                pageable);
     }
     @Override
     public Stream<ServicePrice> delete(List<Long> ids) {

@@ -1,6 +1,8 @@
 package com.example.Kouvee.models.user;
 
 import com.example.Kouvee.models.animalia.Animalia;
+import com.example.Kouvee.models.cart.ProductCart;
+import com.example.Kouvee.models.cart.ServiceCart;
 import com.example.Kouvee.models.role.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,10 +12,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.ManyToOne;
+import javax.persistence.*;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
@@ -33,6 +32,16 @@ public class User extends Animalia<UserResponse> implements UserDetails {
     @Builder.Default()
     @Column(name = UserConstant.AVATAR_URL)
     private String photoUrl = "/file/user-images/default";
+
+    @OneToOne( targetEntity = ProductCart.class, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @NotNull
+    private ProductCart productCart = new ProductCart();
+
+    @OneToOne( targetEntity = ServiceCart.class, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
+    @NotNull
+    private ServiceCart serviceCart = new ServiceCart();
 
     @NotNull
     @Column(name = UserConstant.PASSWORD)

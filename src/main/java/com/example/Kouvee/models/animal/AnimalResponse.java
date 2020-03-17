@@ -25,5 +25,5 @@ public class AnimalResponse extends AnimaliaResponse {
 
     private AnimalSizeResponse size;
 
-    private String user;
+    private UserResponse user;
 }

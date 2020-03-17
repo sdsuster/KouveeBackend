@@ -4,8 +4,6 @@ import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
-import com.example.Kouvee.models.animal_size.AnimalSize;
-import com.example.Kouvee.models.animal_size.AnimalSizeResponse;
 import com.example.Kouvee.models.product.Product;
 import com.example.Kouvee.models.product.ProductRequest;
 import com.example.Kouvee.models.product.ProductResponse;
@@ -77,21 +75,33 @@ public class ProductController implements BaseController<ProductRequest, Product
     @Override
     @GetMapping(APIConstant.PAGINATION)
     public Response<List<ProductResponse>> all(@RequestParam(required = false) String sortBy,
-                                                  @RequestParam(required = false) String orderBy,
-                                                  @RequestParam(defaultValue = "1") int offset,
-                                                  @RequestParam(defaultValue = "25") int limit,
-                                                  @RequestParam(required = false) String keyword,
-                                                  @Owner User user) {
-
+                                               @RequestParam(required = false) String orderBy,
+                                               @RequestParam(defaultValue = "1") int offset,
+                                               @RequestParam(defaultValue = "25") int limit,
+                                               @RequestParam(required = false) String keyword,
+                                               @Owner User user) {
         Page<Product> page = productService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
+        return getListResponse(limit, page, keyword);
+    }
+    @GetMapping(APIConstant.PRODUCT_SUPPLIER)
+    public Response<List<ProductResponse>> allBySupplier(
+                                                  @RequestParam(required = true) Long supplier,
+                                                  @Owner User user) {
         List<ProductResponse> responseList = new ArrayList<>();
-        page.filter(product -> product.getDeletedAt() == null).forEach(o -> responseList.add(o.toResponse()));
+        productService.pagination(supplier).forEach(o -> responseList.add(o.toResponse()));
+        return ResponseHelper.ok(responseList);
+    }
+
+    private Response<List<ProductResponse>> getListResponse(@RequestParam(defaultValue = "25") int limit, Page<Product> page, String keyword) {
+        List<ProductResponse> responseList = new ArrayList<>();
+        page.filter(product -> product.getDeletedAt() == null && (keyword==null || product.getName().toLowerCase().contains(keyword.toLowerCase()))).forEach(o -> responseList.add(o.toResponse()));
 
         Response<List<ProductResponse>> response = ResponseHelper.ok(responseList);
         response.setPaging(PagingHelper.of(limit, page));
 
         return response;
     }
+
     @PatchMapping
     public Response<List<ProductResponse>> delete(@RequestBody List<Long> ids, @Owner User user){
         return  ResponseHelper

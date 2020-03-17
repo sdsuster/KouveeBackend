@@ -6,10 +6,14 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.beans.BeanUtils;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Entity;
 import javax.persistence.OneToMany;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Entity
 @Data
@@ -18,11 +22,24 @@ import java.util.List;
 @AllArgsConstructor
 public class ProductTransaction extends Transaction<ProductTransactionResponse> {
 
-    @OneToMany(mappedBy = ProductTransactionConstant.PRODUCT_TRANSACTION_MAP_DETAIL)
+    @OneToMany(mappedBy = ProductTransactionConstant.PRODUCT_TRANSACTION_MAP_DETAIL, cascade = CascadeType.ALL)
     private List<DetailProductTransaction> detailProductTransactionList;
 
     @Override
     public ProductTransactionResponse toResponse() {
-        return null;
+        ProductTransactionResponse response = ProductTransactionResponse.builder().build();
+        BeanUtils.copyProperties(this, response, "detailProductTransactionList");
+        response.setCustomerService(getCustomerService().toResponse());
+        response.setMember(getMember() == null? null:getMember().toResponse());
+        response.setCashier(getCashier() == null? null: getCashier().toResponse());
+
+        response.setDetailProductTransactionList(
+                detailProductTransactionList.stream()
+                        .flatMap(detailProductTransaction ->
+                                Stream.of(detailProductTransaction.toResponse()))
+                        .collect(Collectors.toList())
+        );
+
+        return response;
     }
 }

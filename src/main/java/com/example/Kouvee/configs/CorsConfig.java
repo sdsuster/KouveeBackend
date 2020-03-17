@@ -14,7 +14,7 @@ public class CorsConfig   {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
                         .allowedMethods("*")
-                        .exposedHeaders("Token");
+                        .exposedHeaders("Token", "content-disposition");
             }
             @Override
             public void addResourceHandlers(ResourceHandlerRegistry registry) {

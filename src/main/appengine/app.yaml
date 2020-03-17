@@ -18,5 +18,5 @@ env_variables:
   BUCKET_NAME: "t-science-253809.appspot.com"
 
 resources:
-  memory_gb: 2.3
+  memory_gb: 1.5
 

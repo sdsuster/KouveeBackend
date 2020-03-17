@@ -21,4 +21,5 @@ public class ReadFileController {
     byte[] getImageFile(@PathVariable String fileName, @PathVariable String dir) throws IOException {
         return fileService.downloadFile(dir, fileName);
     }
+
 }

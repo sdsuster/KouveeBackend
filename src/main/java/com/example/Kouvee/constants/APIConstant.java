@@ -21,6 +21,9 @@ public class APIConstant {
 
     public static final String BASE_ID = "/{id}";
     public static final String BASE_SEARCH = "/search/{keyword}";
+    public static final String BASE_ALL_DELETE = "/all/{id}";
+    public static final String BASE_CONFIRM = "/confirm/{id}";
+    public static final String BASE_SET_DONE = "/done/{id}";
 
     public static final String ANIMAL_TYPE = API+"/animal-type";
 
@@ -28,16 +31,31 @@ public class APIConstant {
 
     public static final String ANIMAL = API+"/animal";
 
+    public static final String REPORT = API+"/report";
+    public static final String REPORT_PROCUREMENT = "procurement/detail/{id}";
+
     public static final String SUPPLIER = API+"/supplier";
 
+    public static final String CART = API+"/cart";
+    public static final String PRODUCT_CART = CART+"/product";
+    public static final String CART_TO_TRANSACTION = "/to-transaction";
+    public static final String CART_ANIMAL = "/animal";
+    public static final String CART_NON_MEMBER = "/non-member";
+    public static final String SERVICE_CART = CART+"/service";
+
     public static final String PRODUCT = API+"/product";
+    public static final String PRODUCT_SUPPLIER =  "/supplier/page";
     public static final String PRODUCT_UPLOAD_IMAGE = IMAGE_UPLOAD + "/product/{id}";
 
     public static final String SERVICE = API+"/service";
 
     public static final String SERVICE_PRICE = API+"/service-price";
+    public static final String SERVICE_PRICE_ANIMAL_PAGE = "/animal/{id}"+PAGINATION;
 
     public static final String PROCUREMENT = API+"/procurement";
+    public static final String DETAIL_PROCUREMENT = API+"/detail-procurement";
+
+    public static final String TRANSACTION_PRODUCT = API+"/transaction/product";
 
     public static final String USER = API + "/user";
     public static final String ADMIN = API + "/admin";

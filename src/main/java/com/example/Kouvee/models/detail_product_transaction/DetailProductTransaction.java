@@ -7,8 +7,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
 
 @Entity
 @Data
@@ -17,18 +20,22 @@ import javax.persistence.*;
 @AllArgsConstructor
 public class DetailProductTransaction extends BaseEntity<DetailProductTransactionResponse> {
     @Column(name = DetailProductTransactionConstant.TOTAL_ITEM)
+    @NotNull
+    @Positive(message = "Tidak boleh dibawah 1")
     private long totalItem;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private ProductTransaction productTransaction;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private Product product;
 
 //    private Double postPrice;
 
     @Override
     public DetailProductTransactionResponse toResponse() {
-        return null;
+        DetailProductTransactionResponse response = DetailProductTransactionResponse.builder().build();
+        BeanUtils.copyProperties(this, response, "productTransaction");
+        return response;
     }
 }

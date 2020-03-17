@@ -4,8 +4,10 @@ import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.procurement.Procurement;
 import com.example.Kouvee.models.procurement.ProcurementRequest;
 import com.example.Kouvee.models.supplier.Supplier;
+import com.example.Kouvee.models.utils.Scheme;
 import com.example.Kouvee.repositories.DetailProcurementRepository;
 import com.example.Kouvee.repositories.ProcurementRepository;
+import com.example.Kouvee.repositories.SchemeRepository;
 import com.example.Kouvee.services.ProcurementService;
 import javassist.NotFoundException;
 import lombok.SneakyThrows;
@@ -14,12 +16,12 @@ import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import javax.transaction.Transactional;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 @Service
 public class ProcurementServiceImpl implements ProcurementService {
@@ -30,6 +32,9 @@ public class ProcurementServiceImpl implements ProcurementService {
 
     @Autowired
     SupplierServiceImpl supplierService;
+
+    @Autowired
+    SchemeServiceImpl schemeService;
 
     @Override
     @SneakyThrows
@@ -108,5 +113,60 @@ public class ProcurementServiceImpl implements ProcurementService {
                 .withMatcher("supplier", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
     }
     public void updateUndoneProcurementPrice(){
+    }
+
+    @Override
+    @Transactional
+    public Procurement confirm(Long id) {
+        Procurement procurement = find(id);
+        if (procurement.getNoPO() != null){
+            return  null;
+        }
+        procurement.setConfirmationDate(new Date());
+        procurement.setNoPO(generatePO());
+        confirmDetail(procurement);
+        return procurement;
+    }
+
+    @Override
+    @Transactional
+    public Procurement setDone(Long id) {
+        Procurement procurement = find(id);
+        if (procurement.getDone() || procurement.getNoPO() == null){
+            return  null;
+        }
+        procurement.setDone(true);
+        procurementDetailDone(procurement);
+        return procurement;
+    }
+
+    private void procurementDetailDone(Procurement procurement){
+        procurement.getDetailProcurementList().stream().forEach(detailProcurement -> {
+            detailProcurement.getProduct().setStock(detailProcurement.getProduct().getStock() + detailProcurement.getTotalItem());
+        });
+
+    }
+
+    private void confirmDetail(Procurement procurement){
+        procurement.setTotal(0.0);
+        procurement.setTotalProduct(0L);
+        procurement.getDetailProcurementList().stream().map(detailProcurement -> {
+            detailProcurement.setPriceAtTime(detailProcurement.getProduct().getPrice());
+            return detailProcurement;
+        }).forEach(detailProcurement -> {
+            procurement.setTotalProduct(procurement.getTotalProduct() + 1);
+            procurement.setTotal(procurement.getTotal() + (detailProcurement.getPriceAtTime()*detailProcurement.getTotalItem()));
+        });
+    }
+    private String generatePO(){
+        Scheme scheme = schemeService.get();
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Jakarta"));
+        String dateFormatted = simpleDateFormat.format(calendar.getTime());
+
+        String po = String.format("%s-%s-%02d", "PO", dateFormatted, scheme.getPO_Increment());
+        scheme.setPO_Increment(scheme.getPO_Increment() + 1);
+
+        return po;
     }
 }
