@@ -34,12 +34,12 @@ public class User extends Animalia<UserResponse> implements UserDetails {
     private String photoUrl = "/file/user-images/default";
 
     @OneToOne( targetEntity = ProductCart.class, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @Builder.Default
+    @Builder.Default()
     @NotNull
     private ProductCart productCart = new ProductCart();
 
     @OneToOne( targetEntity = ServiceCart.class, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @Builder.Default
+    @Builder.Default()
     @NotNull
     private ServiceCart serviceCart = new ServiceCart();
 

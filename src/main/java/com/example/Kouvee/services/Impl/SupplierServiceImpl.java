@@ -48,7 +48,7 @@ public class SupplierServiceImpl implements SupplierService {
 
     @Override
     public Supplier store(SupplierRequest obj) {
-        Supplier supplier = Supplier.builder().name(obj.getName()).address(obj.getName()).telephone(obj.getTelephone())
+        Supplier supplier = Supplier.builder().name(obj.getName()).address(obj.getAddress()).telephone(obj.getTelephone())
                 .build();
         return supplierRepository.save(supplier);
     }

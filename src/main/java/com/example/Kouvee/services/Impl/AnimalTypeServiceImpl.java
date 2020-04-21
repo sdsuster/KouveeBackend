@@ -12,7 +12,9 @@ import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -45,8 +47,13 @@ public class AnimalTypeServiceImpl implements AnimalTypeService {
     }
 
     @Override
+    @SneakyThrows
     public AnimalType store(AnimalTypeRequest obj) {
         AnimalType animalType = AnimalType.builder().name(obj.getName()).build();
+        AnimalType animalType1F = animalTypeRepository.findFirstByNameAndDeletedAtIsNull(obj.getName());
+        if(animalType1F != null){
+            throw new NotFoundException("Jenis Hewan harus unik");
+        }
         return animalTypeRepository.save(animalType);
     }
 

@@ -12,7 +12,8 @@ public interface ServicePriceRepository extends SoftDeleteRepository<ServicePric
     Stream<ServicePrice> findAllByServiceIdAndDeletedAtIsNotNull(Long id);
     Stream<ServicePrice> findAllByServiceIdAndTypeIdAndDeletedAtNull(Long id, Long typeId);
     Stream<ServicePrice> findAllByTypeIdAndSizeIdAndDeletedAtIsNull(Long animalTypeId, Long animalSizeId);
+    Page<ServicePrice> findByDeletedAtIsNullAndTypeDeletedAtNullAndSizeDeletedAtNullAndServiceDeletedAtNull(Pageable pageable);
     Long countByServiceIdAndTypeIdAndDeletedAtNull(Long serviceId, Long typeId);
     Page<ServicePrice> findAllByTypeIdAndSizeIdAndDeletedAtIsNull(Long animalTypeId, Long animalSizeId, Pageable pageable);
-    Page<ServicePrice> findAllByServiceNameContainsAndTypeIdAndSizeIdAndDeletedAtNull(String string, Long animalTypeId, Long animalSizeId, Pageable pageable);
+    Page<ServicePrice> findAllByServiceNameContainsAndTypeIdAndSizeIdAndDeletedAtNullAndTypeDeletedAtNullAndSizeDeletedAtNullAndServiceDeletedAtNull(String string, Long animalTypeId, Long animalSizeId, Pageable pageable);
 }

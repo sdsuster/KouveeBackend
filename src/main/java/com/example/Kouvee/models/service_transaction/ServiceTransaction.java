@@ -1,16 +1,20 @@
 package com.example.Kouvee.models.service_transaction;
 
 import com.example.Kouvee.models.detail_service_transaction.DetailServiceTransaction;
+import com.example.Kouvee.models.product_transaction.ProductTransactionResponse;
 import com.example.Kouvee.models.transaction.Transaction;
 import com.example.Kouvee.models.transaction.TransactionResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.beans.BeanUtils;
 
 import javax.persistence.Entity;
 import javax.persistence.OneToMany;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Entity
 @Data
@@ -23,7 +27,20 @@ public class ServiceTransaction extends Transaction<TransactionResponse> {
     private List<DetailServiceTransaction> detailServiceTransactionList;
 
     @Override
-    public TransactionResponse toResponse() {
-        return null;
+    public ServiceTransactionResponse toResponse() {
+        ServiceTransactionResponse response = ServiceTransactionResponse.builder().build();
+        BeanUtils.copyProperties(this, response, "detailServiceTransactionList");
+        response.setCustomerService(getCustomerService().toResponse());
+        response.setMember(getMember() == null? null:getMember().toResponse());
+        response.setCashier(getCashier() == null? null: getCashier().toResponse());
+
+        response.setDetailServiceTransactionList(
+                detailServiceTransactionList.stream()
+                        .flatMap(detailProductTransaction ->
+                                Stream.of(detailProductTransaction.toResponse()))
+                        .collect(Collectors.toList())
+        );
+
+        return response;
     }
 }

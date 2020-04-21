@@ -58,7 +58,6 @@ public class AnimalServiceImpl implements AnimalService {
         Animal animal = Animal.builder()
                 .size(animalSizeService.find(obj.getSize()))
                 .type(animalTypeService.find(obj.getType()))
-
                 .build();
         animal.setBirthDate(obj.getBirthDate());
         animal.setName(obj.getName());

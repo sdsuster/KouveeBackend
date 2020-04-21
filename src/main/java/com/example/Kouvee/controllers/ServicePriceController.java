@@ -2,6 +2,7 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.animal_size.AnimalSize;
@@ -39,39 +40,41 @@ public class ServicePriceController implements BaseController<ServicePriceReques
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
-    public Response<ServicePriceResponse> find(@PathVariable Long id,@Owner User user) {
+    public Response<ServicePriceResponse> find(@PathVariable Long id,@Customer User user) {
 
         return ResponseHelper.ok(servicePriceService.find(id).toResponse());
     }
 
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
-    public Response<ServicePriceResponse> delete(@PathVariable Long id, @Owner User user) {
+    public Response<ServicePriceResponse> delete(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(servicePriceService.delete(id).toResponse());
     }
 
     @Override
     @PostMapping
-    public Response<ServicePriceResponse> store(@RequestBody ServicePriceRequest obj, @Owner User user) {
+    public Response<ServicePriceResponse> store(@RequestBody ServicePriceRequest obj, @Customer User user) {
         return ResponseHelper.ok(servicePriceService.store(obj).toResponse());
     }
 
     @Override
     @PutMapping(APIConstant.BASE_ID)
-    public Response<ServicePriceResponse> update(@PathVariable Long id, @RequestBody ServicePriceRequest obj,@Owner User user) {
+    public Response<ServicePriceResponse> update(@PathVariable Long id, @RequestBody ServicePriceRequest obj,@Customer User user) {
         return ResponseHelper.ok(servicePriceService.update(id, obj).toResponse());
     }
 
 
     @Override
-    public Response<List<ServicePriceResponse>> searchByKeyword(String keyword, User user) {
-        throw new NotYetImplementedException();
+    @GetMapping(APIConstant.BASE_SEARCH)
+    public Response<List<ServicePriceResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
+        return  all(null, null, 1, 999999999, keyword, user);
     }
 
     @Override
-    public Response<List<ServicePriceResponse>> all(User user) {
-        return null;
+    @GetMapping
+    public Response<List<ServicePriceResponse>> all(@Customer User user) {
+        return  all(null, null, 1, 999999999, null, user);
     }
 
     @Override
@@ -81,7 +84,7 @@ public class ServicePriceController implements BaseController<ServicePriceReques
                                                @RequestParam(defaultValue = "1") int offset,
                                                @RequestParam(defaultValue = "25") int limit,
                                                @RequestParam(required = false) String keyword,
-                                               @Owner User user) {
+                                               @Customer User user) {
         Page<ServicePrice> page = servicePriceService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<ServicePriceResponse> responseList = new ArrayList<>();
         page.stream().distinct()
@@ -105,7 +108,7 @@ public class ServicePriceController implements BaseController<ServicePriceReques
                                                     @RequestParam(defaultValue = "1") int offset,
                                                     @RequestParam(defaultValue = "25") int limit,
                                                     @RequestParam(required = false) String keyword,
-                                                    @Owner User user) {
+                                                    @Customer User user) {
         Page<ServicePrice> page = servicePriceService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), id, keyword);
 //        List<ServicePriceResponse> responseList = new ArrayList<>();
 //        page.stream().distinct()
@@ -125,7 +128,7 @@ public class ServicePriceController implements BaseController<ServicePriceReques
         return response;
     }
     @PatchMapping
-    public Response<List<ServicePriceResponse>> delete(@RequestBody List<Long> ids, @Owner User user){
+    public Response<List<ServicePriceResponse>> delete(@RequestBody List<Long> ids, @Customer User user){
         return  ResponseHelper
                 .ok(servicePriceService.delete(ids)
                         .flatMap(servicePrice -> Stream.of(servicePrice.toResponse()))

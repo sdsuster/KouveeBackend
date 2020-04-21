@@ -7,6 +7,7 @@ import com.example.Kouvee.models.product_transaction.ProductTransaction;
 import com.example.Kouvee.models.product_transaction.ProductTransactionRequest;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.utils.Scheme;
+import com.example.Kouvee.repositories.ProductRepository;
 import com.example.Kouvee.repositories.ProductTransactionRepository;
 import com.example.Kouvee.services.ProductTransactionService;
 import javassist.NotFoundException;
@@ -30,6 +31,9 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
     ProductTransactionRepository productTransactionRepository;
 
     @Autowired
+    ProductRepository productRepository;
+
+    @Autowired
     SchemeServiceImpl schemeService;
 
     @Override
@@ -47,6 +51,10 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
 
             throw new NotFoundException("Ukuran hewan tidak ditemukan!");
         }else {
+            productTransaction.getDetailProductTransactionList().stream().peek(detailProductTransaction ->
+                    detailProductTransaction.getProduct().setStock(detailProductTransaction.getProduct().getStock() +
+                            detailProductTransaction.getTotalItem()))
+            .forEach(detailProductTransaction -> productRepository.save(detailProductTransaction.getProduct()));
             productTransaction.setDeletedAt(new Date());
         }
         return productTransactionRepository.save(productTransaction);
@@ -70,9 +78,11 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
                         .product(detailProductCart.getProduct())
                         .totalItem(detailProductCart.getTotalItem())
                         .productTransaction(productTransaction).build()
-        )).peek(detailProductTransaction -> detailProductTransaction.getProduct().setStock(
+        )).peek(detailProductTransaction -> {detailProductTransaction.getProduct().setStock(
                 detailProductTransaction.getProduct().getStock() - detailProductTransaction.getTotalItem()
-        )).collect(Collectors.toList());
+            );
+            productTransaction.setTotal(detailProductTransaction.getTotalItem()*detailProductTransaction.getProduct().getPrice() + productTransaction.getTotal());
+        }).collect(Collectors.toList());
 
         productTransaction.setDetailProductTransactionList(productTransactions);
         productTransaction.setCustomerService(user);

@@ -2,20 +2,21 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.CustomerService;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.exceptions.InvalidOrderItemException;
 import com.example.Kouvee.models.animal.Animal;
 import com.example.Kouvee.models.cart.*;
-import com.example.Kouvee.models.product_transaction.ProductTransactionResponse;
 import com.example.Kouvee.models.service_price.ServicePrice;
+import com.example.Kouvee.models.service_transaction.ServiceTransactionResponse;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserRequest;
 import com.example.Kouvee.repositories.DetailServiceCartRepository;
-import com.example.Kouvee.repositories.ProductTransactionRepository;
+import com.example.Kouvee.repositories.ServiceTransactionRepository;
 import com.example.Kouvee.services.Impl.AnimalServiceImpl;
-import com.example.Kouvee.services.Impl.ProductTransactionServiceImpl;
 import com.example.Kouvee.services.Impl.ServicePriceServiceImpl;
+import com.example.Kouvee.services.Impl.ServiceTransactionServiceImpl;
 import io.swagger.annotations.Api;
 import javassist.NotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,23 +37,23 @@ public class ServiceCartController {
     DetailServiceCartRepository detailServiceCartRepository;
 
     @Autowired
-    ProductTransactionServiceImpl productTransactionService;
+    ServiceTransactionServiceImpl serviceTransactionService;
 
     @Autowired
-    ProductTransactionRepository productTransactionRepository;
+    ServiceTransactionRepository serviceTransactionRepository;
 
     @Autowired
     AnimalServiceImpl animalService;
 
     @GetMapping
     @Transactional
-    public Response<ServiceCartResponse> getCart(@CustomerService User user){
+    public Response<ServiceCartResponse> getCart(@Customer User user){
         ServiceCart serviceCart = user.getServiceCart();
         return ResponseHelper.ok(serviceCart.toResponse());
     }
     @PostMapping
     @Transactional(rollbackOn = InvalidOrderItemException.class)
-    public Response<ServiceCartResponse> addToCart(@RequestParam Long id, @RequestParam Long total, @CustomerService User user) throws InvalidOrderItemException{
+    public Response<ServiceCartResponse> addToCart(@RequestParam Long id, @RequestParam Long total, @Customer User user) throws InvalidOrderItemException{
         if(total <= 0){
             throw new InvalidOrderItemException("Jumlah tidak kurang dari 0");
         }
@@ -83,7 +84,7 @@ public class ServiceCartController {
 
     @PutMapping
     @Transactional(rollbackOn = InvalidOrderItemException.class)
-    public Response<ServiceCartResponse> editCart(@RequestParam Long id, @RequestParam Long total, @CustomerService User user)throws InvalidOrderItemException, NotFoundException {
+    public Response<ServiceCartResponse> editCart(@RequestParam Long id, @RequestParam Long total, @Customer User user)throws InvalidOrderItemException, NotFoundException {
         if(total <= 0){
             throw new InvalidOrderItemException("Jumlah tidak kurang dari 0");
         }
@@ -108,7 +109,7 @@ public class ServiceCartController {
     }
     @DeleteMapping
     @Transactional(rollbackOn = NotFoundException.class)
-    public Response<ServiceCartResponse> deleteCart(@RequestParam Long id, @CustomerService User user)throws  NotFoundException {
+    public Response<ServiceCartResponse> deleteCart(@RequestParam Long id, @Customer User user)throws  NotFoundException {
 
         ServiceCart serviceCart = user.getServiceCart();
         int i = 0;
@@ -128,7 +129,7 @@ public class ServiceCartController {
     }
     @PatchMapping
     @Transactional(rollbackOn = NotFoundException.class)
-    public Response<ServiceCartResponse> deleteAll(@CustomerService User user) {
+    public Response<ServiceCartResponse> deleteAll(@Customer User user) {
         ServiceCart serviceCart = user.getServiceCart();
         int i = 0;
         if(serviceCart.getServiceCarts() == null){
@@ -146,15 +147,38 @@ public class ServiceCartController {
 
     @PostMapping(APIConstant.CART_TO_TRANSACTION)
     @org.springframework.transaction.annotation.Transactional
-    public Response<ProductTransactionResponse> toTransaction(@CustomerService User user) throws NotFoundException{
-        ProductTransactionResponse response = productTransactionRepository.save(productTransactionService.store(user)).toResponse();
+    public Response<ServiceTransactionResponse> toTransaction(@Customer User user) throws NotFoundException{
+        ServiceTransactionResponse response = serviceTransactionRepository.save(serviceTransactionService.store(user)).toResponse();
         deleteAll(user);
+        ServiceCart serviceCart = user.getServiceCart();
+
+        serviceCart.setAddress("");
+        serviceCart.setBirthDate(null);
+        serviceCart.setTelephone("");
+        serviceCart.setName("");
+
         return ResponseHelper.ok(response);
     }
 
+
+
+    @PostMapping(APIConstant.CART_CUSTOMER)
+    @org.springframework.transaction.annotation.Transactional
+    public Response<ServiceCartResponse> toTransaction(@RequestBody User customer, @Customer User user) throws NotFoundException{
+        ServiceCart serviceCart = user.getServiceCart();
+        serviceCart.setName(customer.getName());
+        serviceCart.setTelephone(customer.getTelephone());
+        serviceCart.setBirthDate(customer.getBirthDate());
+        serviceCart.setAddress(customer.getAddress());
+
+
+        return  ResponseHelper.ok(serviceCart.toResponse());
+    }
+
+
     @PostMapping(APIConstant.CART_ANIMAL)
     @org.springframework.transaction.annotation.Transactional
-    public Response<ServiceCartResponse> setAnimal(@RequestParam Long id, @CustomerService User user){
+    public Response<ServiceCartResponse> setAnimal(@RequestParam Long id, @Customer User user){
         ServiceCart serviceCart = user.getServiceCart();
         Animal animal = serviceCart.getAnimal();
         if(animal != null && animal.getId().equals(id))
@@ -172,7 +196,7 @@ public class ServiceCartController {
 
     @PostMapping(APIConstant.CART_NON_MEMBER)
     @org.springframework.transaction.annotation.Transactional
-    public Response<ServiceCartResponse> setAnimal(@RequestBody UserRequest userRequest, @CustomerService User user){
+    public Response<ServiceCartResponse> setAnimal(@RequestBody UserRequest userRequest, @Customer User user){
         ServiceCart serviceCart = user.getServiceCart();
         serviceCart.setAddress(userRequest.getAddress());
         serviceCart.setBirthDate(userRequest.getBirthDate());

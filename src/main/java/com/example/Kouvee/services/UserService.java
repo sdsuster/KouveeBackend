@@ -1,6 +1,7 @@
 package com.example.Kouvee.services;
 
 import com.example.Kouvee.models.supplier.Supplier;
+import com.example.Kouvee.models.user.Password;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserRequest;
 import com.example.Kouvee.models.user.UserResponse;
@@ -16,4 +17,5 @@ public interface UserService  extends BaseService<UserRequest, User>{
     UserResponse login(UserRequest user);
     Stream<User> delete(List<Long> ids);
     User setRole(Long id, String to);
+    Boolean changePassword(Password password, User user);
 }

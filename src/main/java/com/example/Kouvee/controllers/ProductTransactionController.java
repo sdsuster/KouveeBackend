@@ -2,6 +2,7 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.animal_size.AnimalSizeResponse;
@@ -33,34 +34,34 @@ public class ProductTransactionController implements BaseController<ProductTrans
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
-    public Response<ProductTransactionResponse> find(@PathVariable Long id, @Owner User user) {
+    public Response<ProductTransactionResponse> find(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(transactionService.find(id).toResponse());
     }
 
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
-    public Response<ProductTransactionResponse> delete(@PathVariable Long id, @Owner User user) {
+    public Response<ProductTransactionResponse> delete(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(transactionService.delete(id).toResponse());
     }
 
     @Override
 //    @PostMapping
-    public Response<ProductTransactionResponse> store(@RequestBody ProductTransactionRequest obj, @Owner User user) {
+    public Response<ProductTransactionResponse> store(@RequestBody ProductTransactionRequest obj, @Customer User user) {
         return ResponseHelper.ok(transactionService.store(obj).toResponse());
     }
 
     @Override
     @PutMapping(APIConstant.BASE_ID)
-    public Response<ProductTransactionResponse> update(@PathVariable Long id, @RequestBody ProductTransactionRequest obj,@Owner User user) {
+    public Response<ProductTransactionResponse> update(@PathVariable Long id, @RequestBody ProductTransactionRequest obj,@Customer User user) {
         return ResponseHelper.ok(transactionService.update(id, obj).toResponse());
     }
 
 
     @Override
     @GetMapping(APIConstant.BASE_SEARCH)
-    public Response<List<ProductTransactionResponse>> searchByKeyword(@PathVariable String keyword, @Owner User user) {
+    public Response<List<ProductTransactionResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
         List<ProductTransactionResponse> responses = new ArrayList<>();
         transactionService.searchByKeyword(keyword).forEach(animalSize -> responses.add(animalSize.toResponse()));
         return ResponseHelper.ok(responses);
@@ -68,7 +69,7 @@ public class ProductTransactionController implements BaseController<ProductTrans
 
     @Override
     @GetMapping
-    public Response<List<ProductTransactionResponse>> all(@Owner User user) {
+    public Response<List<ProductTransactionResponse>> all(@Customer User user) {
         List<ProductTransactionResponse> responses = new ArrayList<>();
         transactionService.all().stream().filter(animalSize -> animalSize.getDeletedAt() ==null).forEach(animalSize -> responses.add(animalSize.toResponse()));
         return ResponseHelper.ok(responses);
@@ -81,7 +82,7 @@ public class ProductTransactionController implements BaseController<ProductTrans
                                                   @RequestParam(defaultValue = "1") int offset,
                                                   @RequestParam(defaultValue = "25") int limit,
                                                   @RequestParam(required = false) String keyword,
-                                                  @Owner User user) {
+                                                  @Customer User user) {
 
         Page<ProductTransaction> page = transactionService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<ProductTransactionResponse> responseList = new ArrayList<>();

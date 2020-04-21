@@ -2,12 +2,14 @@ package com.example.Kouvee.services.Impl;
 
 import com.example.Kouvee.models.role.Role;
 import com.example.Kouvee.models.supplier.Supplier;
+import com.example.Kouvee.models.user.Password;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserRequest;
 import com.example.Kouvee.models.user.UserResponse;
 import com.example.Kouvee.repositories.RoleRepository;
 import com.example.Kouvee.repositories.UserRepository;
 import com.example.Kouvee.services.UserService;
+import com.example.Kouvee.utils.auth.JwtTokenUtil;
 import javassist.NotFoundException;
 import lombok.SneakyThrows;
 import org.hibernate.cfg.NotYetImplementedException;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import javax.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -34,6 +37,13 @@ public class UserServiceImpl implements UserService {
     RoleRepository roleRepository;
     @Autowired
     BCryptPasswordEncoder passwordEncoder;
+    @Autowired
+    JwtTokenUtil jwtTokenUtil;
+    @Autowired
+    EmailVerificationServiceImpl emailVerificationService;
+
+    @Autowired
+    EmailServiceImpl emailService;
 
     public static final String NOT_FOUND_MSG = "User tidak ditemukan!";
 
@@ -43,6 +53,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserResponse createUser(UserRequest userRequest) {
         User user = User.builder().email(userRequest.getEmail())
                                     .password(passwordEncoder.encode(userRequest.getPassword()))
@@ -50,6 +61,7 @@ public class UserServiceImpl implements UserService {
                                     .username(userRequest.getUsername()).build();
         user.setName(userRequest.getName());
         user.setBirthDate(userRequest.getBirthDate());
+        emailService.sendEmailVerification(emailVerificationService.generate(user));
         return userRepository.save(user).toResponse();
     }
 
@@ -89,6 +101,17 @@ public class UserServiceImpl implements UserService {
     @SneakyThrows
     public User update(Long id, UserRequest obj) {
         User user = Optional.ofNullable(userRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException(NOT_FOUND_MSG));
+
+        user.setName(obj.getName());
+        user.setBirthDate(obj.getBirthDate());
+        user.setTelephone(obj.getTelephone());
+        user.setAddress(obj.getAddress());
+
+        return userRepository.save(user);
+    }
+    @SneakyThrows
+    public User update(User u, UserRequest obj) {
+        User user = Optional.ofNullable(userRepository.findByIdAndDeletedAtIsNull(u.getId())).orElseThrow(() -> new NotFoundException(NOT_FOUND_MSG));
 
         user.setName(obj.getName());
         user.setBirthDate(obj.getBirthDate());
@@ -146,6 +169,20 @@ public class UserServiceImpl implements UserService {
             return getUsers(pageable, keyword);
         }
     }
+    public Page<User> allStaff(Pageable pageable, String keyword) {
+        if(keyword ==null)
+            return userRepository.findByRoleNameNotAndDeletedAtIsNull("Customer", pageable);
+        else {
+            return getUsers(pageable, keyword);
+        }
+    }
+    public Page<User> allMember(Pageable pageable, String keyword) {
+        if(keyword ==null)
+            return userRepository.findByRoleNameAndDeletedAtIsNull("Customer", pageable);
+        else {
+            return getUsers(pageable, keyword);
+        }
+    }
 
     private Page<User> getUsers(Pageable pageable, String keyword) {
         ExampleMatcher nameMatcher = getMatcher();
@@ -177,6 +214,22 @@ public class UserServiceImpl implements UserService {
         if(role == null) throw new NotFoundException(NOT_FOUND_MSG);
         user.setRole(role);
         return userRepository.save(user);
+    }
+
+    @Transactional
+    @Override
+    public Boolean changePassword(Password password, User user) {
+        if (!password.getConfirmPass().equals(password.getNewPass())){
+            return  false;
+        }
+        else if(!passwordEncoder.matches(password.getCurrentPass(),user.getPassword())){
+            return false;
+        }else {
+            user.setPassword(passwordEncoder.encode(password.getConfirmPass()));
+            userRepository.save(user);
+            return true;
+
+        }
     }
 
 

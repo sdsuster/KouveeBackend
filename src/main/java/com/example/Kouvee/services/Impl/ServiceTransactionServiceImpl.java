@@ -73,12 +73,16 @@ public class ServiceTransactionServiceImpl implements ServiceTransactionService 
             throw new NotFoundException("Tidak ada produk di keranjang");
         }
 
-        List<DetailServiceTransaction> productTransactions = serviceCart.getServiceCarts().stream().flatMap(detailProductCart -> Stream.of(
+
+        List<DetailServiceTransaction> productTransactions = serviceCart.getServiceCarts().stream()
+                .flatMap(detailProductCart -> Stream.of(
                 DetailServiceTransaction.builder()
                         .servicePrice(detailProductCart.getServicePrice())
                         .totalItem(detailProductCart.getTotalItem())
                         .serviceTransaction(serviceTransaction).build()
-        )).collect(Collectors.toList());
+        )).peek(detailServiceTransaction ->
+                serviceTransaction.setTotal(detailServiceTransaction.getTotalItem()*detailServiceTransaction.getServicePrice().getPrice() + serviceTransaction.getTotal()))
+            .collect(Collectors.toList());
 
         serviceTransaction.setDetailServiceTransactionList(productTransactions);
         serviceTransaction.setCustomerService(user);

@@ -30,6 +30,7 @@ public class APIConstant {
     public static final String ANIMAL_SIZE = API+"/animal-size";
 
     public static final String ANIMAL = API+"/animal";
+    public static final String EMAIL = API+"/email";
 
     public static final String REPORT = API+"/report";
     public static final String REPORT_PROCUREMENT = "procurement/detail/{id}";
@@ -40,6 +41,7 @@ public class APIConstant {
     public static final String PRODUCT_CART = CART+"/product";
     public static final String CART_TO_TRANSACTION = "/to-transaction";
     public static final String CART_ANIMAL = "/animal";
+    public static final String CART_CUSTOMER = "/customer";
     public static final String CART_NON_MEMBER = "/non-member";
     public static final String SERVICE_CART = CART+"/service";
 
@@ -56,6 +58,7 @@ public class APIConstant {
     public static final String DETAIL_PROCUREMENT = API+"/detail-procurement";
 
     public static final String TRANSACTION_PRODUCT = API+"/transaction/product";
+    public static final String TRANSACTION_SERVICE = API+"/transaction/service";
 
     public static final String USER = API + "/user";
     public static final String ADMIN = API + "/admin";

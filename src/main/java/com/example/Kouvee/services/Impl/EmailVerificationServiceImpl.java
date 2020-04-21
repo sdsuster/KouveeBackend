@@ -2,45 +2,55 @@ package com.example.Kouvee.services.Impl;
 
 import com.example.Kouvee.models.email_verification.EmailVerification;
 import com.example.Kouvee.models.email_verification.EmailVerificationResponse;
+import com.example.Kouvee.models.user.User;
+import com.example.Kouvee.repositories.EmailVerificationRepository;
+import com.example.Kouvee.repositories.UserRepository;
 import com.example.Kouvee.services.EmailVerificationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
+import javax.transaction.Transactional;
+import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
+@Service
 public class EmailVerificationServiceImpl implements EmailVerificationService{
+
+    @Autowired
+    EmailVerificationRepository repository;
+
+    @Autowired
+    UserRepository userRepository;
+
     @Override
-    public EmailVerificationResponse find(Long id) {
-        return null;
+    @Transactional
+    public boolean verify(String token) {
+        EmailVerification v = repository.findByTokenAndDeletedAtIsNull(token);
+
+        User user = userRepository.findByUsername(v.getUsername());
+        if(v == null || user == null){
+            return  false;
+        }
+        user.setVerified(true);
+        v.setDeletedAt(new Date());
+        return true;
     }
 
     @Override
-    public EmailVerificationResponse delete(Long id) {
-        return null;
-    }
+    public EmailVerification generate(User user) {
+        EmailVerification v = repository.findFirstByEmailAndDeletedAtIsNull(user.getEmail());
 
-    @Override
-    public EmailVerificationResponse store(EmailVerification obj) {
-        return null;
-    }
-
-    @Override
-    public EmailVerificationResponse update(Long id, EmailVerification obj) {
-        return null;
-    }
-
-    @Override
-    public List<EmailVerificationResponse> all() {
-        return null;
-    }
-
-    @Override
-    public List<EmailVerificationResponse> searchByKeyword(String keyword) {
-        return null;
-    }
-
-    @Override
-    public Page<EmailVerificationResponse> pagination(Pageable pageable, String keyword) {
-        return null;
+        if(v != null){
+            v.setToken(UUID.randomUUID().toString());
+            return repository.save(v);
+        }
+        return repository.save(EmailVerification.builder()
+                .email(user.getEmail())
+                .username(user.getUsername())
+                .token(UUID.randomUUID().toString())
+                .build());
     }
 }

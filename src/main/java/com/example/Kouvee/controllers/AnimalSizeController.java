@@ -2,6 +2,7 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.animal.AnimalResponse;
@@ -32,42 +33,43 @@ public class AnimalSizeController implements BaseController<AnimalSizeRequest, A
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
-    public Response<AnimalSizeResponse> find(@PathVariable Long id, @Owner User user) {
+    public Response<AnimalSizeResponse> find(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(animalSizeService.find(id).toResponse());
     }
 
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
-    public Response<AnimalSizeResponse> delete(@PathVariable Long id, @Owner User user) {
+    public Response<AnimalSizeResponse> delete(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(animalSizeService.delete(id).toResponse());
     }
 
     @Override
     @PostMapping
-    public Response<AnimalSizeResponse> store(@RequestBody AnimalSizeRequest obj, @Owner User user) {
+    public Response<AnimalSizeResponse> store(@RequestBody AnimalSizeRequest obj, @Customer User user) {
         return ResponseHelper.ok(animalSizeService.store(obj).toResponse());
     }
 
     @Override
     @PutMapping(APIConstant.BASE_ID)
-    public Response<AnimalSizeResponse> update(@PathVariable Long id, @RequestBody AnimalSizeRequest obj,@Owner User user) {
+    public Response<AnimalSizeResponse> update(@PathVariable Long id, @RequestBody AnimalSizeRequest obj,@Customer User user) {
         return ResponseHelper.ok(animalSizeService.update(id, obj).toResponse());
     }
 
 
     @Override
     @GetMapping(APIConstant.BASE_SEARCH)
-    public Response<List<AnimalSizeResponse>> searchByKeyword(@PathVariable String keyword, @Owner User user) {
+    public Response<List<AnimalSizeResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
         List<AnimalSizeResponse> responses = new ArrayList<>();
-        animalSizeService.searchByKeyword(keyword).forEach(animalSize -> responses.add(animalSize.toResponse()));
+        animalSizeService.searchByKeyword(keyword).stream().filter(animalSize -> animalSize.getDeletedAt() == null)
+                .forEach(animalSize -> responses.add(animalSize.toResponse()));
         return ResponseHelper.ok(responses);
     }
 
     @Override
     @GetMapping
-    public Response<List<AnimalSizeResponse>> all(@Owner User user) {
+    public Response<List<AnimalSizeResponse>> all(@Customer User user) {
         List<AnimalSizeResponse> responses = new ArrayList<>();
         animalSizeService.all().stream().filter(animalSize -> animalSize.getDeletedAt() ==null).forEach(animalSize -> responses.add(animalSize.toResponse()));
         return ResponseHelper.ok(responses);
@@ -80,7 +82,7 @@ public class AnimalSizeController implements BaseController<AnimalSizeRequest, A
                                                   @RequestParam(defaultValue = "1") int offset,
                                                   @RequestParam(defaultValue = "25") int limit,
                                                   @RequestParam(required = false) String keyword,
-                                                  @Owner User user) {
+                                                  @Customer User user) {
 
         Page<AnimalSize> page = animalSizeService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<AnimalSizeResponse> responseList = new ArrayList<>();
@@ -92,7 +94,7 @@ public class AnimalSizeController implements BaseController<AnimalSizeRequest, A
         return response;
     }
     @PatchMapping
-    public Response<List<AnimalSizeResponse>> delete(@RequestBody List<Long> ids, @Owner User user){
+    public Response<List<AnimalSizeResponse>> delete(@RequestBody List<Long> ids, @Customer User user){
         return  ResponseHelper
                     .ok(animalSizeService.delete(ids)
                             .flatMap(animalSize -> Stream.of(animalSize.toResponse()))

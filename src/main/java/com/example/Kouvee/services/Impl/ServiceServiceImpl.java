@@ -74,8 +74,13 @@ public class ServiceServiceImpl implements ServiceService {
 
         Example<Service> serviceExample = getExample(keyword, nameMatcher);
 
-        serviceRepository.findAll(serviceExample).stream().filter(service -> service.getDeletedAt() == null).
-                forEach(services::add);
+        if(keyword != null){
+            serviceRepository.findAll(serviceExample).stream().filter(service -> service.getDeletedAt() == null && service.getName().toLowerCase().contains(keyword)).
+                    forEach(services::add);
+        }else {
+            serviceRepository.findAll().stream().filter(service -> service.getDeletedAt() == null).
+                    forEach(services::add);
+        }
 
         return services;
     }

@@ -102,9 +102,15 @@ public class ProductServiceImpl implements ProductService {
 
         Example<Product> productExample = getExample(keyword, nameMatcher);
 
-        productRepository.findAll(productExample).stream().filter(supplier -> supplier.getDeletedAt() == null).
-                forEach(products::add);
 
+
+        if(keyword != null){
+            productRepository.findAll(productExample).stream().filter(product -> product.getDeletedAt() == null && product.getName().toLowerCase().contains(keyword)).
+                    forEach(products::add);
+        }else {
+            productRepository.findAll().stream().filter(product -> product.getDeletedAt() == null ).
+                    forEach(products::add);
+        }
         return products;
     }
 
@@ -148,7 +154,7 @@ public class ProductServiceImpl implements ProductService {
     public Product uploadImage(MultipartFile file, Long id) throws Exception{
         Product product = productRepository.findByIdAndDeletedAtIsNull(id);
         String path = fileService.uploadImage(file, FileServiceImpl.PRODUCT_PICS_FILE_DIR, product.getId().toString());
-        product.setPhotoUrl(path);
+        product.setPhotoUrl(path+"?ts="+new Date().getTime());
         return productRepository.save(product);
     }
 }

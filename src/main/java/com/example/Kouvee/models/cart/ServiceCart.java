@@ -41,11 +41,19 @@ public class ServiceCart {
     List<DetailServiceCart> serviceCarts;
 
     public ServiceCartResponse toResponse(){
-        return ServiceCartResponse.builder()
-                .serviceCarts(serviceCarts.stream()
-                        .flatMap(detailProductCart -> Stream.of(detailProductCart.toResponse()))
-                        .collect(Collectors.toList()))
-                .animal(animal.toResponse())
-                .build();
+        try{
+            return ServiceCartResponse.builder()
+                    .serviceCarts(serviceCarts.stream()
+                            .flatMap(detailProductCart -> Stream.of(detailProductCart.toResponse()))
+                            .collect(Collectors.toList()))
+                    .animal(animal.toResponse())
+                    .name(getName())
+                    .address(getAddress())
+                    .birthDate(getBirthDate())
+                    .telephone(getTelephone())
+                    .build();
+        }catch (Exception e){
+            return null;
+        }
     }
 }

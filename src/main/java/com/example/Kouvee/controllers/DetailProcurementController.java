@@ -2,6 +2,7 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.detail_producrement.DetailProcurement;
@@ -32,40 +33,40 @@ public class DetailProcurementController implements BaseController<DetailProcure
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
-    public Response<DetailProcurementResponse> find(@PathVariable Long id, @Owner User user) {
+    public Response<DetailProcurementResponse> find(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(detailProcurementService.find(id).toResponse());
     }
 
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
-    public Response<DetailProcurementResponse> delete(@PathVariable Long id, @Owner User user) {
+    public Response<DetailProcurementResponse> delete(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(detailProcurementService.delete(id).toResponse());
     }
 
     @DeleteMapping(APIConstant.BASE_ALL_DELETE)
-    public Response<DetailProcurementResponse> deleteAll(@PathVariable Long id, @Owner User user) {
+    public Response<DetailProcurementResponse> deleteAll(@PathVariable Long id, @Customer User user) {
         detailProcurementService.deleteAll(id);
         return ResponseHelper.ok(null);
     }
 
     @Override
     @PostMapping
-    public Response<DetailProcurementResponse> store(@RequestBody DetailProcurementRequest obj, @Owner User user) {
+    public Response<DetailProcurementResponse> store(@RequestBody DetailProcurementRequest obj, @Customer User user) {
         return ResponseHelper.ok(detailProcurementService.store(obj).toResponse());
     }
 
     @Override
     @PutMapping(APIConstant.BASE_ID)
-    public Response<DetailProcurementResponse> update(@PathVariable Long id, @RequestBody DetailProcurementRequest obj,@Owner User user) {
+    public Response<DetailProcurementResponse> update(@PathVariable Long id, @RequestBody DetailProcurementRequest obj,@Customer User user) {
         return ResponseHelper.ok(detailProcurementService.update(id, obj).toResponse());
     }
 
 
     @Override
 //    @GetMapping(APIConstant.BASE_SEARCH)
-    public Response<List<DetailProcurementResponse>> searchByKeyword(@PathVariable String keyword, @Owner User user) {
+    public Response<List<DetailProcurementResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
         List<DetailProcurementResponse> responses = new ArrayList<>();
         detailProcurementService.searchByKeyword(keyword).forEach(animalSize -> responses.add(animalSize.toResponse()));
         return ResponseHelper.ok(responses);
@@ -73,7 +74,7 @@ public class DetailProcurementController implements BaseController<DetailProcure
 
     @Override
 //    @GetMapping
-    public Response<List<DetailProcurementResponse>> all(@Owner User user) {
+    public Response<List<DetailProcurementResponse>> all(@Customer User user) {
         List<DetailProcurementResponse> responses = new ArrayList<>();
         detailProcurementService.all().stream().filter(animalSize -> animalSize.getDeletedAt() ==null).forEach(animalSize -> responses.add(animalSize.toResponse()));
         return ResponseHelper.ok(responses);
@@ -86,7 +87,7 @@ public class DetailProcurementController implements BaseController<DetailProcure
                                                   @RequestParam(defaultValue = "1") int offset,
                                                   @RequestParam(defaultValue = "25") int limit,
                                                   @RequestParam(required = false) String keyword,
-                                                  @Owner User user) {
+                                                  @Customer User user) {
 
         Page<DetailProcurement> page = detailProcurementService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<DetailProcurementResponse> responseList = new ArrayList<>();

@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.lang.Nullable;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
@@ -29,15 +30,18 @@ public class AuthController{
     private JwtTokenUtil jwtTokenUtil;
 
     @PostMapping
-    public Response<UserResponse> login(@RequestBody UserRequest user, HttpServletResponse response){
+    public Response<UserResponse> login(@RequestBody UserRequest user, HttpServletResponse response, HttpServletRequest request){
         UserResponse userResponse =  userService.login(user);
         if(userResponse == null){
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return ResponseHelper.status(HttpStatus.NOT_FOUND);
+        }else if(!userResponse.isVerified()){
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return ResponseHelper.status(HttpStatus.UNAUTHORIZED);
         }
 
         response.addHeader("Token", "Bearer " + jwtTokenUtil.generateToken(User.builder().
-                username(user.getUsername()).build()));
+                username(user.getUsername()).build())); 
 
         return ResponseHelper.ok(userResponse);
     }

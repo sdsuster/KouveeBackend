@@ -2,11 +2,13 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.animal_type.AnimalTypeResponse;
 import com.example.Kouvee.models.supplier.Supplier;
 import com.example.Kouvee.models.supplier.SupplierResponse;
+import com.example.Kouvee.models.user.Password;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserRequest;
 import com.example.Kouvee.models.user.UserResponse;
@@ -34,33 +36,42 @@ public class UserController implements BaseController<UserRequest, UserResponse>
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
-    public Response<UserResponse> find(@PathVariable Long id,@Owner User user) {
+    public Response<UserResponse> find(@PathVariable Long id,@Customer User user) {
 
         return ResponseHelper.ok(userService.find(id).toResponse());
     }
 
+    @PutMapping("/password")
+    public Response<Boolean> updatePassword(@RequestBody Password password, @Customer User user){
+        return ResponseHelper.ok(userService.changePassword(password, user));
+    }
+
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
-    public Response<UserResponse> delete(@PathVariable Long id, @Owner User user) {
+    public Response<UserResponse> delete(@PathVariable Long id, @Customer User user) {
 
         return ResponseHelper.ok(userService.delete(id).toResponse());
     }
 
     @Override
-    public Response<UserResponse> store(@RequestBody UserRequest obj, @Owner User user) {
+    public Response<UserResponse> store(@RequestBody UserRequest obj, @Customer User user) {
         throw new NotYetImplementedException();
     }
 
     @Override
     @PutMapping(APIConstant.BASE_ID)
-    public Response<UserResponse> update(@PathVariable Long id, @RequestBody UserRequest obj,@Owner User user) {
+    public Response<UserResponse> update(@PathVariable Long id, @RequestBody UserRequest obj,@Customer User user) {
         return ResponseHelper.ok(userService.update(id, obj).toResponse());
     }
 
+    @PutMapping()
+    public Response<UserResponse> updateProfile(@RequestBody UserRequest obj,@Customer User user) {
+        return ResponseHelper.ok(userService.update(user, obj).toResponse());
+    }
 
     @Override
     @GetMapping(APIConstant.BASE_SEARCH)
-    public Response<List<UserResponse>> searchByKeyword(@PathVariable String keyword, @Owner User user) {
+    public Response<List<UserResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
         List<UserResponse> userResponses = new ArrayList<>();
         userService.searchByKeyword(keyword).forEach(user1 -> userResponses.add(user1.toResponse()));
 
@@ -69,7 +80,7 @@ public class UserController implements BaseController<UserRequest, UserResponse>
 
     @Override
     @GetMapping
-    public Response<List<UserResponse>> all(@Owner User user) {
+    public Response<List<UserResponse>> all(@Customer User user) {
         List<UserResponse> userResponses = new ArrayList<>();
         userService.all().forEach(user1 -> userResponses.add(user1.toResponse()));
         return ResponseHelper.ok(userResponses);
@@ -82,7 +93,7 @@ public class UserController implements BaseController<UserRequest, UserResponse>
                                                 @RequestParam(defaultValue = "1") int offset,
                                                 @RequestParam(defaultValue = "25") int limit,
                                                 @RequestParam(required = false) String keyword,
-                                                @Owner User user) {
+                                                @Customer User user) {
         Page<User> page = userService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<UserResponse> responseList = new ArrayList<>();
         page.filter(user1 -> user1.getDeletedAt() == null).forEach(o -> responseList.add(o.toResponse()));
@@ -98,8 +109,8 @@ public class UserController implements BaseController<UserRequest, UserResponse>
                                                   @RequestParam(defaultValue = "1") int offset,
                                                   @RequestParam(defaultValue = "25") int limit,
                                                   @RequestParam(required = false) String keyword,
-                                                  @Owner User user) {
-        Page<User> page = userService.paginationAll(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
+                                                  @Customer User user) {
+        Page<User> page = userService.allMember(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<UserResponse> responseList = new ArrayList<>();
         page.filter(user1 -> user1.getRole().getName().equals("Customer")
                             && (keyword==null
@@ -116,8 +127,8 @@ public class UserController implements BaseController<UserRequest, UserResponse>
                                                   @RequestParam(defaultValue = "1") int offset,
                                                   @RequestParam(defaultValue = "25") int limit,
                                                   @RequestParam(required = false) String keyword,
-                                                  @Owner User user) {
-        Page<User> page = userService.paginationAll(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
+                                                  @Customer User user) {
+        Page<User> page = userService.allStaff(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         List<UserResponse> responseList = new ArrayList<>();
         page.filter(user1 -> !user1.getRole().getName().equals("Customer")
                             && !user1.getRole().getName().equals("NonAccount")
@@ -130,7 +141,7 @@ public class UserController implements BaseController<UserRequest, UserResponse>
         return response;
     }
     @PatchMapping
-    public Response<List<UserResponse>> delete(@RequestBody List<Long> ids, @Owner User user){
+    public Response<List<UserResponse>> delete(@RequestBody List<Long> ids, @Customer User user){
         return  ResponseHelper
                 .ok(userService.delete(ids)
                         .flatMap(user1 -> Stream.of(user1.toResponse()))

@@ -2,6 +2,7 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.CustomerService;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.exceptions.InvalidOrderItemException;
@@ -46,13 +47,13 @@ public class ProductCartController {
 
     @GetMapping
     @Transactional
-    public Response<ProductCartResponse> getCart(@CustomerService User user){
+    public Response<ProductCartResponse> getCart(@Customer User user){
         ProductCart productCart = user.getProductCart();
         return ResponseHelper.ok(productCart.toResponse());
     }
     @PostMapping
     @Transactional(rollbackOn = InvalidOrderItemException.class)
-    public Response<ProductCartResponse> addToCart(@RequestParam Long id, @RequestParam Long total, @CustomerService User user) throws InvalidOrderItemException{
+    public Response<ProductCartResponse> addToCart(@RequestParam Long id, @RequestParam Long total, @Customer User user) throws InvalidOrderItemException{
         if(total <= 0){
             throw new InvalidOrderItemException("Jumlah tidak kurang dari 0");
         }
@@ -92,7 +93,7 @@ public class ProductCartController {
 
     @PutMapping
     @Transactional(rollbackOn = InvalidOrderItemException.class)
-    public Response<ProductCartResponse> editCart(@RequestParam Long id, @RequestParam Long total, @CustomerService User user)throws InvalidOrderItemException, NotFoundException {
+    public Response<ProductCartResponse> editCart(@RequestParam Long id, @RequestParam Long total, @Customer User user)throws InvalidOrderItemException, NotFoundException {
         if(total <= 0){
             throw new InvalidOrderItemException("Jumlah tidak kurang dari 0");
         }
@@ -119,7 +120,7 @@ public class ProductCartController {
     }
     @DeleteMapping
     @Transactional(rollbackOn = NotFoundException.class)
-    public Response<ProductCartResponse> deleteCart(@RequestParam Long id, @CustomerService User user)throws  NotFoundException {
+    public Response<ProductCartResponse> deleteCart(@RequestParam Long id, @Customer User user)throws  NotFoundException {
 
         ProductCart productCart = user.getProductCart();
         DetailProductCart dpc = null;
@@ -140,7 +141,7 @@ public class ProductCartController {
     }
     @PatchMapping
     @Transactional(rollbackOn = NotFoundException.class)
-    public Response<ProductCartResponse> deleteAll(@CustomerService User user) {
+    public Response<ProductCartResponse> deleteAll(@Customer User user) {
         ProductCart productCart = user.getProductCart();
         int i = 0;
         if(productCart.getProductCarts() == null){
@@ -158,7 +159,7 @@ public class ProductCartController {
 
     @PostMapping(APIConstant.CART_TO_TRANSACTION)
     @org.springframework.transaction.annotation.Transactional
-    public Response<ProductTransactionResponse> toTransaction(@CustomerService User user) throws NotFoundException{
+    public Response<ProductTransactionResponse> toTransaction(@Customer User user) throws NotFoundException{
         ProductTransactionResponse response = productTransactionRepository.save(productTransactionService.store(user)).toResponse();
         deleteAll(user);
         return ResponseHelper.ok(response);
