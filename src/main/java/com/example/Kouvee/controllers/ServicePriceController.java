@@ -127,6 +127,19 @@ public class ServicePriceController implements BaseController<ServicePriceReques
 
         return response;
     }
+    @GetMapping(APIConstant.SERVICE_PRICE_ANIMAL)
+    public Response<List<ServicePriceResponse>> all(@PathVariable Long id,
+                                                    @RequestParam(required = false) String keyword,
+                                                    @Customer User user) {
+        Page<ServicePrice> page = servicePriceService.pagination(PageableHelper.of(null, null, 1, 999999), id, keyword);
+
+        Response<List<ServicePriceResponse>> response = ResponseHelper.ok(page.get()
+                .flatMap(servicePrice -> Stream.of(servicePrice.toResponse()))
+                .collect(Collectors.toList()));
+        response.setPaging(PagingHelper.of(999999, page));
+
+        return response;
+    }
     @PatchMapping
     public Response<List<ServicePriceResponse>> delete(@RequestBody List<Long> ids, @Customer User user){
         return  ResponseHelper

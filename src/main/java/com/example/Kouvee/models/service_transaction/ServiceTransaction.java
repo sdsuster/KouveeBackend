@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.beans.BeanUtils;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Entity;
 import javax.persistence.OneToMany;
 import java.util.List;
@@ -23,7 +24,7 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public class ServiceTransaction extends Transaction<TransactionResponse> {
 
-    @OneToMany(mappedBy = ServiceTransactionConstant.SERVICE_TRANSACTION_MAP_DETAIL)
+    @OneToMany(mappedBy = ServiceTransactionConstant.SERVICE_TRANSACTION_MAP_DETAIL, cascade = CascadeType.ALL)
     private List<DetailServiceTransaction> detailServiceTransactionList;
 
     @Override

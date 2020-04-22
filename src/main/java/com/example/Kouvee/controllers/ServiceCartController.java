@@ -156,6 +156,7 @@ public class ServiceCartController {
         serviceCart.setBirthDate(null);
         serviceCart.setTelephone("");
         serviceCart.setName("");
+        serviceCart.setAnimal(null);
 
         return ResponseHelper.ok(response);
     }

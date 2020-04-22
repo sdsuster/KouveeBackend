@@ -5,7 +5,7 @@ import lombok.Data;
 
 import javax.persistence.Column;
 import javax.persistence.MappedSuperclass;
-import java.sql.Date;
+import java.util.Date;
 
 @MappedSuperclass
 @Data

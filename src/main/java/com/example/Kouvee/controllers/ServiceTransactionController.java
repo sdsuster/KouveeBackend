@@ -62,17 +62,13 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
     @Override
     @GetMapping(APIConstant.BASE_SEARCH)
     public Response<List<ServiceTransactionResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
-        List<ServiceTransactionResponse> responses = new ArrayList<>();
-        serviceTransactionService.searchByKeyword(keyword).forEach(e -> responses.add(e.toResponse()));
-        return ResponseHelper.ok(responses);
+        return all(null, null, 1, 99999, keyword, user);
     }
 
     @Override
     @GetMapping
     public Response<List<ServiceTransactionResponse>> all(@Customer User user) {
-        List<ServiceTransactionResponse> responses = new ArrayList<>();
-        serviceTransactionService.all().stream().filter(animalSize -> animalSize.getDeletedAt() ==null).forEach(e -> responses.add(e.toResponse()));
-        return ResponseHelper.ok(responses);
+        return all(null, null, 1, 99999, null, user);
     }
 
     @Override

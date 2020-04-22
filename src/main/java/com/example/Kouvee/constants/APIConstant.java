@@ -53,6 +53,7 @@ public class APIConstant {
 
     public static final String SERVICE_PRICE = API+"/service-price";
     public static final String SERVICE_PRICE_ANIMAL_PAGE = "/animal/{id}"+PAGINATION;
+    public static final String SERVICE_PRICE_ANIMAL = "/animal/{id}";
 
     public static final String PROCUREMENT = API+"/procurement";
     public static final String DETAIL_PROCUREMENT = API+"/detail-procurement";

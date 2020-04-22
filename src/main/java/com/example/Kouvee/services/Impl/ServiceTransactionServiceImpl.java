@@ -85,6 +85,12 @@ public class ServiceTransactionServiceImpl implements ServiceTransactionService 
             .collect(Collectors.toList());
 
         serviceTransaction.setDetailServiceTransactionList(productTransactions);
+        serviceTransaction.setAnimal(serviceCart.getAnimal());
+        serviceTransaction.setName(serviceCart.getName());
+        serviceTransaction.setAddress(serviceCart.getAddress());
+        serviceTransaction.setTelp(serviceCart.getTelephone());
+        serviceTransaction.setBirthDate(serviceCart.getBirthDate());
+        serviceTransaction.setMember(serviceCart.getAnimal().getUser());
         serviceTransaction.setCustomerService(user);
         serviceTransaction.setNo(generatePO());
 
@@ -143,7 +149,9 @@ public class ServiceTransactionServiceImpl implements ServiceTransactionService 
 
 
     private ExampleMatcher getMatcher() {
-        return ExampleMatcher.matchingAll()
-                .withMatcher("no", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        return ExampleMatcher.matchingAny()
+                .withMatcher("no", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("member.name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
     }
 }

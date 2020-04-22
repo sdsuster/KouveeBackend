@@ -1,13 +1,12 @@
 package com.example.Kouvee.models.transaction;
 
+import com.example.Kouvee.models.animal.Animal;
 import com.example.Kouvee.models.base.BaseEntity;
 import com.example.Kouvee.models.user.User;
 import lombok.Data;
 
-import javax.persistence.Column;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.MappedSuperclass;
+import javax.persistence.*;
+import java.util.Date;
 
 @MappedSuperclass
 @Data
@@ -23,6 +22,17 @@ public abstract class Transaction<T extends TransactionResponse> extends BaseEnt
 
     @Column(name = TransactionConstant.NAME)
     private String name;
+
+    @ManyToOne()
+    @JoinColumn(name = TransactionConstant.ANIMAL_ID)
+    private Animal animal;
+
+    @Column(name = TransactionConstant.BIRTHDATE)
+    private Date birthDate;
+
+
+    @Column(name = TransactionConstant.TELP)
+    private String telp;
 
     @Column(name = TransactionConstant.ADDRESS)
     private String address;

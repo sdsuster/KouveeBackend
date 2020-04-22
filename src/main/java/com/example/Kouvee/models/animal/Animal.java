@@ -4,6 +4,7 @@ import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.animal_type.AnimalType;
 import com.example.Kouvee.models.animalia.Animalia;
 import com.example.Kouvee.models.animalia.AnimaliaResponse;
+import com.example.Kouvee.models.transaction.Transaction;
 import com.example.Kouvee.models.user.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -2,7 +2,7 @@ package com.example.Kouvee.models.animalia;
 
 import lombok.Data;
 
-import java.sql.Date;
+import java.util.Date;
 
 @Data
 public abstract class AnimaliaRequest {
