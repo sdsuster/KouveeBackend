@@ -83,7 +83,7 @@ public class AnimalSizeServiceImpl implements AnimalSizeService {
 
     @Override
     public Page<AnimalSize> pagination(Pageable pageable, String keyword) {
-        if(keyword ==null)
+        if(keyword ==null || keyword == "")
             return animalSizeRepository.findByDeletedAtIsNull(pageable);
         else {
             ExampleMatcher nameMatcher = getMatcher();

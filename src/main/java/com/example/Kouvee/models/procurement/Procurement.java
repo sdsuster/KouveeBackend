@@ -39,7 +39,7 @@ public class Procurement extends BaseEntity<ProcurementResponse> {
     Double total = 0.0;
 
     @Builder.Default
-    @Column(name = ProcurementConstant.IS_DONE)
+    @Column(name = ProcurementConstant.IS_DONE, nullable = false)
     Boolean done = false;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = ProcurementConstant.PRODUCREMENT_MAP_DETAIL, cascade = CascadeType.ALL)

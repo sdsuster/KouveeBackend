@@ -130,7 +130,7 @@ public class UserServiceImpl implements UserService {
     public List<User> searchByKeyword(String keyword) {
         List<User> supplierResponses = new ArrayList<>();
 
-        ExampleMatcher nameMatcher = getMatcher();
+        ExampleMatcher nameMatcher = getMatcher(keyword );
 
         User userExample = User.builder().telephone(keyword)
                 .email(keyword)
@@ -146,12 +146,11 @@ public class UserServiceImpl implements UserService {
         return supplierResponses;
     }
 
-    private ExampleMatcher getMatcher() {
+    private ExampleMatcher getMatcher(String role) {
         return ExampleMatcher.matchingAny()
                 .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("address", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("email", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("telephone", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+                .withMatcher("role.name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
     }
 
     @Override
@@ -173,19 +172,19 @@ public class UserServiceImpl implements UserService {
         if(keyword ==null)
             return userRepository.findByRoleNameNotAndDeletedAtIsNull("Customer", pageable);
         else {
-            return getUsers(pageable, keyword);
+            return userRepository.findByNameContainingIgnoreCaseAndRoleNameNotAndDeletedAtIsNull(keyword,"Customer", pageable);
         }
     }
     public Page<User> allMember(Pageable pageable, String keyword) {
-        if(keyword ==null)
+        if(keyword ==null || keyword == "")
             return userRepository.findByRoleNameAndDeletedAtIsNull("Customer", pageable);
         else {
-            return getUsers(pageable, keyword);
+            return userRepository.findByNameContainingIgnoreCaseAndRoleNameAndDeletedAtIsNull(keyword,"Customer", pageable);
         }
     }
 
     private Page<User> getUsers(Pageable pageable, String keyword) {
-        ExampleMatcher nameMatcher = getMatcher();
+        ExampleMatcher nameMatcher = getMatcher("Customer");
         User userExample = User.builder().telephone(keyword)
                 .email(keyword)
                 .address(keyword)

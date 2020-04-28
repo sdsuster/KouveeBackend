@@ -5,14 +5,13 @@ import com.blibli.oss.common.response.ResponseHelper;
 import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
-import com.example.Kouvee.models.product_transaction.ProductTransaction;
-import com.example.Kouvee.models.product_transaction.ProductTransactionRequest;
-import com.example.Kouvee.models.product_transaction.ProductTransactionResponse;
 import com.example.Kouvee.models.service_transaction.ServiceTransaction;
 import com.example.Kouvee.models.service_transaction.ServiceTransactionRequest;
 import com.example.Kouvee.models.service_transaction.ServiceTransactionResponse;
 import com.example.Kouvee.models.user.User;
+import com.example.Kouvee.models.user.UserResponse;
 import com.example.Kouvee.services.Impl.ServiceTransactionServiceImpl;
+import com.example.Kouvee.services.Impl.UserServiceImpl;
 import com.example.Kouvee.utils.PageableHelper;
 import com.example.Kouvee.utils.PagingHelper;
 import io.swagger.annotations.Api;
@@ -22,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.example.Kouvee.constants.APIConstant.ADMIN;
 
 @Api
 @RestController
@@ -62,13 +63,13 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
     @Override
     @GetMapping(APIConstant.BASE_SEARCH)
     public Response<List<ServiceTransactionResponse>> searchByKeyword(@PathVariable String keyword, @Customer User user) {
-        return all(null, null, 1, 99999, keyword, user);
+        return all("no", "desc", 1, 99999, keyword, user);
     }
 
     @Override
     @GetMapping
     public Response<List<ServiceTransactionResponse>> all(@Customer User user) {
-        return all(null, null, 1, 99999, null, user);
+        return all("no", "desc", 1, 99999, null, user);
     }
 
     @Override

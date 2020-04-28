@@ -90,8 +90,9 @@ public class ServiceServiceImpl implements ServiceService {
     }
 
     private ExampleMatcher getMatcher() {
-        return ExampleMatcher.matchingAny()
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        return ExampleMatcher.matching()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
     }
 
     @Override

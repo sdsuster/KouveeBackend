@@ -1,6 +1,7 @@
 package com.example.Kouvee.models.transaction;
 
 import com.example.Kouvee.models.animal.Animal;
+import com.example.Kouvee.models.animal.AnimalResponse;
 import com.example.Kouvee.models.base.BaseResponse;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserResponse;
@@ -32,7 +33,7 @@ public class TransactionResponse  extends BaseResponse {
 
     private Date birthDate;
 
-    private Animal animal;
+    private AnimalResponse animal;
 
     private UserResponse member;
 

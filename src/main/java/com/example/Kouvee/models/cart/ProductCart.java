@@ -1,5 +1,6 @@
 package com.example.Kouvee.models.cart;
 
+import com.example.Kouvee.models.animal.Animal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,6 +9,7 @@ import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -22,6 +24,21 @@ public class ProductCart {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY, targetEntity = Animal.class)
+    Animal animal;
+
+    @Column
+    String address;
+
+    @Column
+    String telephone;
+
+    @Column
+    String name;
+
+    @Column
+    Date birthDate;
+
     @OneToMany(mappedBy = "productCart", cascade = CascadeType.ALL)
     List<DetailProductCart> productCarts;
 
@@ -30,7 +47,9 @@ public class ProductCart {
                 .productCarts(productCarts.stream()
                         .flatMap(detailProductCart -> Stream.of(detailProductCart.toResponse()))
                         .collect(Collectors.toList()))
+                .animal(getAnimal().toResponse())
                 .build();
+        BeanUtils.copyProperties(this, res, "productCarts", "animal");
         return  res;
     }
 }

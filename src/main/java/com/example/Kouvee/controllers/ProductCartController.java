@@ -6,17 +6,18 @@ import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.CustomerService;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.exceptions.InvalidOrderItemException;
-import com.example.Kouvee.models.cart.DetailProductCart;
-import com.example.Kouvee.models.cart.ProductCart;
-import com.example.Kouvee.models.cart.ProductCartResponse;
+import com.example.Kouvee.models.animal.Animal;
+import com.example.Kouvee.models.cart.*;
 import com.example.Kouvee.models.product.Product;
 import com.example.Kouvee.models.product_transaction.ProductTransaction;
 import com.example.Kouvee.models.product_transaction.ProductTransactionResponse;
 import com.example.Kouvee.models.user.User;
+import com.example.Kouvee.models.user.UserRequest;
 import com.example.Kouvee.repositories.DetailProcurementRepository;
 import com.example.Kouvee.repositories.DetailProductCartRepository;
 import com.example.Kouvee.repositories.ProductCartRepository;
 import com.example.Kouvee.repositories.ProductTransactionRepository;
+import com.example.Kouvee.services.Impl.AnimalServiceImpl;
 import com.example.Kouvee.services.Impl.ProductServiceImpl;
 import com.example.Kouvee.services.Impl.ProductTransactionServiceImpl;
 import io.swagger.annotations.Api;
@@ -35,9 +36,13 @@ public class ProductCartController {
 
     @Autowired
     ProductServiceImpl productService;
+    @Autowired
+    AnimalServiceImpl animalService;
 
     @Autowired
     DetailProductCartRepository detailProductCartRepository;
+    @Autowired
+    ProductCartRepository productCartRepository;
 
     @Autowired
     ProductTransactionServiceImpl productTransactionService;
@@ -164,4 +169,34 @@ public class ProductCartController {
         deleteAll(user);
         return ResponseHelper.ok(response);
     }
+
+    @PostMapping(APIConstant.CART_ANIMAL)
+    @org.springframework.transaction.annotation.Transactional
+    public Response<ProductCartResponse> setAnimal(@RequestParam Long id, @Customer User user){
+        ProductCart productCart = user.getProductCart();
+        Animal animal = productCart.getAnimal();
+        if(animal != null && animal.getId().equals(id))
+            return ResponseHelper.ok(productCart.toResponse());
+
+        productCart.setAnimal(animalService.find(id));
+        productCart.setAddress("");
+        productCart.setBirthDate(null);
+        productCart.setTelephone("");
+        productCart.setName("");
+
+        return ResponseHelper.ok(productCart.toResponse());
+    }
+
+    @PostMapping(APIConstant.CART_NON_MEMBER)
+    @org.springframework.transaction.annotation.Transactional
+    public Response<ProductCartResponse> setAnimal(@RequestBody UserRequest userRequest, @Customer User user){
+        ProductCart productCart = user.getProductCart();
+        productCart.setAddress(userRequest.getAddress());
+        productCart.setBirthDate(userRequest.getBirthDate());
+        productCart.setTelephone(userRequest.getTelephone());
+        productCart.setName(userRequest.getName());
+
+        return ResponseHelper.ok(productCart.toResponse());
+    }
+
 }

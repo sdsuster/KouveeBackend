@@ -106,8 +106,12 @@ public class ServicePriceServiceImpl implements ServicePriceService {
                             .size(AnimalSize.builder().name(keyword).build()).build(), nameMatcher);
     }
     private ExampleMatcher getMatcher() {
-        return ExampleMatcher.matchingAny()
-                .withMatcher("service", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+        return ExampleMatcher.matching()
+                .withMatcher("service.name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact())
+                .withMatcher("type.deletedAt", ExampleMatcher.GenericPropertyMatchers.exact())
+                .withMatcher("size.deletedAt", ExampleMatcher.GenericPropertyMatchers.exact())
+                .withMatcher("service.deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
     }
 
     @Override

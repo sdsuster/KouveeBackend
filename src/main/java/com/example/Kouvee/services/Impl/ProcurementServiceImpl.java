@@ -109,8 +109,10 @@ public class ProcurementServiceImpl implements ProcurementService {
 
     private ExampleMatcher getMatcher() {
         return ExampleMatcher.matchingAny()
-                .withMatcher("noPO", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("supplier", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+//                .withMatcher("noPO", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("supplier.name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+
+                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
     }
     public void updateUndoneProcurementPrice(){
     }

@@ -30,6 +30,7 @@ public class APIConstant {
     public static final String ANIMAL_SIZE = API+"/animal-size";
 
     public static final String ANIMAL = API+"/animal";
+    public static final String USER_ANIMAL = API+"/user/animal";
     public static final String EMAIL = API+"/email";
 
     public static final String REPORT = API+"/report";

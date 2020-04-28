@@ -1,4 +1,5 @@
-package com.example.Kouvee;
+package com.example.Kouvee.controllers;
+
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;

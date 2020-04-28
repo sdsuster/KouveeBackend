@@ -40,8 +40,8 @@ public class Animal extends Animalia<AnimalResponse> {
     public AnimalResponse toResponse() {
         AnimalResponse animalResponse = new AnimalResponse();
         BeanUtils.copyProperties(this, animalResponse);
-        animalResponse.setSize(getSize().toResponse());
-        animalResponse.setType(getType().toResponse());
+        animalResponse.setSize(getSize().getDeletedAt() == null ?getSize().toResponse() : null);
+        animalResponse.setType(getType().getDeletedAt() == null ?getType().toResponse() : null);
         if(getUser() != null){
             animalResponse.setUser(getUser().toResponse());
         }

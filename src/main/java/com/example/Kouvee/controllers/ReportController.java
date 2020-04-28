@@ -24,7 +24,7 @@ public class ReportController {
     @Autowired
     PdfServiceImpl pdfService;
 
-    @GetMapping(value = APIConstant.REPORT_PROCUREMENT,produces = MediaType.APPLICATION_PDF_VALUE)
+    @GetMapping(value = APIConstant.REPORT_PROCUREMENT)
     public byte[] getReport(@PathVariable Long id, HttpServletResponse response){
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+id+".pdf\"");
         System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+id+".pdf\"");

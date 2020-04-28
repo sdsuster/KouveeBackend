@@ -14,5 +14,4 @@ import java.util.List;
 public class ServiceRequest{
     private long totalSold;
     private String name;
-    private List<Long> priceList;
 }

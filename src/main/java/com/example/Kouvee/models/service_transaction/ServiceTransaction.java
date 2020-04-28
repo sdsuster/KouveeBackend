@@ -30,9 +30,10 @@ public class ServiceTransaction extends Transaction<TransactionResponse> {
     @Override
     public ServiceTransactionResponse toResponse() {
         ServiceTransactionResponse response = ServiceTransactionResponse.builder().build();
-        BeanUtils.copyProperties(this, response, "detailServiceTransactionList");
+        BeanUtils.copyProperties(this, response, "detailServiceTransactionList", "animal");
         response.setCustomerService(getCustomerService().toResponse());
         response.setMember(getMember() == null? null:getMember().toResponse());
+        response.setAnimal(getAnimal().toResponse());
         response.setCashier(getCashier() == null? null: getCashier().toResponse());
 
         response.setDetailServiceTransactionList(

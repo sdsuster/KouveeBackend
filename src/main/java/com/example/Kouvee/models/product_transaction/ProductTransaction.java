@@ -31,6 +31,7 @@ public class ProductTransaction extends Transaction<ProductTransactionResponse> 
         BeanUtils.copyProperties(this, response, "detailProductTransactionList");
         response.setCustomerService(getCustomerService().toResponse());
         response.setMember(getMember() == null? null:getMember().toResponse());
+        response.setAnimal(getAnimal() == null? null:getAnimal().toResponse());
         response.setCashier(getCashier() == null? null: getCashier().toResponse());
 
         response.setDetailProductTransactionList(

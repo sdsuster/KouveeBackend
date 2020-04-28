@@ -84,6 +84,12 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
             productTransaction.setTotal(detailProductTransaction.getTotalItem()*detailProductTransaction.getProduct().getPrice() + productTransaction.getTotal());
         }).collect(Collectors.toList());
 
+        productTransaction.setMember(productCart.getAnimal().getUser());
+        productTransaction.setAnimal(productCart.getAnimal());
+        productTransaction.setName(productCart.getName());
+        productTransaction.setAddress(productCart.getAddress());
+        productTransaction.setTelp(productCart.getTelephone());
+        productTransaction.setBirthDate(productCart.getBirthDate());
         productTransaction.setDetailProductTransactionList(productTransactions);
         productTransaction.setCustomerService(user);
         productTransaction.setNo(generatePO());

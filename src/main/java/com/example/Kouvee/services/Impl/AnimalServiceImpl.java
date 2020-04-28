@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.security.Key;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -89,6 +90,39 @@ public class AnimalServiceImpl implements AnimalService {
         return animalRepository.save(animal);
     }
 
+    public Animal store(AnimalRequest obj, User user) {
+        Animal animal = Animal.builder()
+                .size(animalSizeService.find(obj.getSize()))
+                .type(animalTypeService.find(obj.getType()))
+                .build();
+        animal.setUser(user);
+        animal.setBirthDate(obj.getBirthDate());
+        animal.setName(obj.getName());
+
+        return animalRepository.save(animal);
+    }
+
+    @SneakyThrows
+    public Animal update(Long id, AnimalRequest obj, User user) {
+        Animal animal = Optional.ofNullable(animalRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException(NOT_FOUND_MSG));
+
+        animal.setBirthDate(obj.getBirthDate());
+        animal.setUser(user);
+        animal.setName(obj.getName());
+
+        if(obj.getSize() != null){
+            animal.setSize(animalSizeService.find(obj.getSize()));
+        }
+        if(obj.getType() != null){
+            animal.setType(animalTypeService.find(obj.getType()));
+        }
+
+        return animalRepository.save(animal);
+    }
+
+    public List<Animal> all(User user) {
+        return animalRepository.findByDeletedAtIsNullAndUserId(user.getId());
+    }
     @Override
     public List<Animal> all() {
         return animalRepository.findByDeletedAtIsNull();
@@ -108,20 +142,51 @@ public class AnimalServiceImpl implements AnimalService {
                 forEach(animals::add);
         return animals;
     }
+    public List<Animal> searchByKeyword(String keyword, User user) {
+        List<Animal> animals = new ArrayList<>();
+
+        ExampleMatcher nameMatcher = getMatcher2();
+
+        Animal animalExample = Animal.builder().user(user).build();
+        animalExample.setName(keyword);
+
+        Example<Animal> animalExample1 = Example.of(animalExample, nameMatcher);
+        animalRepository.findAll(animalExample1).stream().filter(animal -> animal.getDeletedAt() == null).
+                forEach(animals::add);
+        return animals;
+    }
 
     private ExampleMatcher getMatcher() {
         return ExampleMatcher.matchingAny()
                 .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
     }
+    private ExampleMatcher getMatcher2() {
+        return ExampleMatcher.matching()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
+                .withMatcher("user.id", ExampleMatcher.GenericPropertyMatchers.exact());
+    }
 
 
     @Override
     public Page<Animal> pagination(Pageable pageable, String keyword) {
-        if(keyword ==null)
+        if(keyword ==null || keyword == "")
             return animalRepository.findByDeletedAtIsNull(pageable);
         else {
             ExampleMatcher nameMatcher = getMatcher();
             Animal animalExample = Animal.builder().build();
+            animalExample.setName(keyword);
+
+            Example<Animal> animalExample1 = Example.of(animalExample, nameMatcher);
+
+            return animalRepository.findAll(animalExample1, pageable);
+        }
+    }
+    public Page<Animal> pagination(Pageable pageable, String keyword, User user) {
+        if(keyword ==null)
+            return animalRepository.findByDeletedAtIsNullAndUserId(user.getId(), pageable);
+        else {
+            ExampleMatcher nameMatcher = getMatcher2();
+            Animal animalExample = Animal.builder().user(user).build();
             animalExample.setName(keyword);
 
             Example<Animal> animalExample1 = Example.of(animalExample, nameMatcher);

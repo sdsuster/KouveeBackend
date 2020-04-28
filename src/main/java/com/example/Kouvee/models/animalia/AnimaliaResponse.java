@@ -3,7 +3,7 @@ package com.example.Kouvee.models.animalia;
 import com.example.Kouvee.models.base.BaseResponse;
 import lombok.Data;
 
-import java.sql.Date;
+import java.util.Date;
 
 @Data
 public abstract class AnimaliaResponse extends BaseResponse {

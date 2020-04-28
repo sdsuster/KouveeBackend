@@ -98,7 +98,7 @@ public class AnimalTypeServiceImpl implements AnimalTypeService {
 
     @Override
     public Page<AnimalType> pagination(Pageable pageable, String keyword) {
-        if(keyword ==null)
+        if(keyword ==null || keyword == "")
             return animalTypeRepository.findByDeletedAtIsNull(pageable);
         else {
             ExampleMatcher nameMatcher = getMatcher();

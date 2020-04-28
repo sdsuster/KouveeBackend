@@ -11,6 +11,8 @@ public interface UserRepository extends SoftDeleteRepository<User, Long> {
     User findByUsername(String username);
     User findByUsernameAndDeletedAtIsNull(String username);
     Page<User> findByRoleNameAndDeletedAtIsNull(String name, Pageable pageable);
+    Page<User> findByNameContainingIgnoreCaseAndRoleNameAndDeletedAtIsNull(String name, String role, Pageable pageable);
     Page<User> findByRoleNameNotAndDeletedAtIsNull(String name, Pageable pageable);
+    Page<User> findByNameContainingIgnoreCaseAndRoleNameNotAndDeletedAtIsNull(String name, String role, Pageable pageable);
     User findByUsernameAndPasswordAndDeletedAtIsNull(String username, String password);
 }
