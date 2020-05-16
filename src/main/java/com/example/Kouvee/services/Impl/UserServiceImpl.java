@@ -1,5 +1,6 @@
 package com.example.Kouvee.services.Impl;
 
+import com.example.Kouvee.models.product.Product;
 import com.example.Kouvee.models.role.Role;
 import com.example.Kouvee.models.supplier.Supplier;
 import com.example.Kouvee.models.user.Password;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.transaction.Transactional;
 import java.util.ArrayList;
@@ -41,6 +43,8 @@ public class UserServiceImpl implements UserService {
     JwtTokenUtil jwtTokenUtil;
     @Autowired
     EmailVerificationServiceImpl emailVerificationService;
+    @Autowired
+    FileServiceImpl fileService;
 
     @Autowired
     EmailServiceImpl emailService;
@@ -147,9 +151,8 @@ public class UserServiceImpl implements UserService {
     }
 
     private ExampleMatcher getMatcher(String role) {
-        return ExampleMatcher.matchingAny()
+        return ExampleMatcher.matching()
                 .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("role.name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
                 .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
     }
 
@@ -158,14 +161,14 @@ public class UserServiceImpl implements UserService {
         if(keyword ==null)
             return userRepository.findByDeletedAtIsNull(pageable);
         else {
-            return getUsers(pageable, keyword);
+            return userRepository.findByNameContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
         }
     }
     public Page<User> paginationAll(Pageable pageable, String keyword) {
         if(keyword ==null)
             return userRepository.findAll(pageable);
         else {
-            return getUsers(pageable, keyword);
+            return userRepository.findByNameContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
         }
     }
     public Page<User> allStaff(Pageable pageable, String keyword) {
@@ -231,5 +234,11 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public User uploadImage(MultipartFile file, User user) throws Exception{
+        String path = fileService.uploadImage(file, FileServiceImpl.PRODUCT_PICS_FILE_DIR, user.getId().toString());
+        user.setPhotoUrl(path+"?ts="+new Date().getTime());
+        return userRepository.save(user);
+    }
 
 }

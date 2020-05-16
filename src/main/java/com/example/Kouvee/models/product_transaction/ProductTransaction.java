@@ -25,6 +25,10 @@ public class ProductTransaction extends Transaction<ProductTransactionResponse> 
     @OneToMany(mappedBy = ProductTransactionConstant.PRODUCT_TRANSACTION_MAP_DETAIL, cascade = CascadeType.ALL)
     private List<DetailProductTransaction> detailProductTransactionList;
 
+    public double getTotalUpdated(){
+        return detailProductTransactionList.stream().mapToDouble(detailProductTransaction -> detailProductTransaction.getProduct().getPrice() * detailProductTransaction.getTotalItem()).sum();
+    }
+
     @Override
     public ProductTransactionResponse toResponse() {
         ProductTransactionResponse response = ProductTransactionResponse.builder().build();

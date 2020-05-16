@@ -116,27 +116,33 @@ public class ServiceTransactionServiceImpl implements ServiceTransactionService 
         serviceTransactionList.forEach(transaction -> transactions.add(transaction));
         return transactions;
     }
+    public List<ServiceTransaction> allByUserId(long userId) {
+
+        List<ServiceTransaction> serviceTransactionList = serviceTransactionRepository.findAllByMemberIdAndDeletedAtIsNull(userId);
+        return serviceTransactionList;
+    }
+    public List<ServiceTransaction> allByUserId(Date start, Date end, long userId) {
+
+        List<ServiceTransaction> serviceTransactionList = serviceTransactionRepository.findAllByCreatedGreaterThanEqualAndCreatedLessThanEqualAndMemberIdAndDeletedAtIsNull(start,end, userId);
+        return serviceTransactionList;
+    }
+
 
     @Override
     public List<ServiceTransaction> searchByKeyword(String keyword) {
 
-        ExampleMatcher nameMatcher = getMatcher();
-        Example<ServiceTransaction> example = getExample(keyword, nameMatcher);
-
-        return serviceTransactionRepository.findAll(example);
+        return serviceTransactionRepository.findAllByNoContainingIgnoreCaseAndDeletedAtIsNull(keyword);
     }
 
     @Override
     public Page<ServiceTransaction> pagination(Pageable pageable, String keyword) {
 
 
-        if(keyword ==null)
+        if(keyword ==null || keyword == "")
             return serviceTransactionRepository.findByDeletedAtIsNull(pageable);
         else {
-            ExampleMatcher nameMatcher = getMatcher();
-            Example<ServiceTransaction> example = getExample(keyword, nameMatcher);
 
-            return serviceTransactionRepository.findAll(example, pageable);
+            return serviceTransactionRepository.findAllByNoContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
         }
     }
 
@@ -149,9 +155,18 @@ public class ServiceTransactionServiceImpl implements ServiceTransactionService 
 
 
     private ExampleMatcher getMatcher() {
-        return ExampleMatcher.matchingAny()
+        return ExampleMatcher.matching()
                 .withMatcher("no", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase())
-                .withMatcher("member.name", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+                .withMatcher("deletedAt", ExampleMatcher.GenericPropertyMatchers.exact());
+    }
+
+    @Override
+    public ServiceTransaction pay(long id, long total, long discount, User cashier) {
+        ServiceTransaction st= find(id);
+        st.setTotal(st.getTotalUpdated());
+        st.setTotalPayment(total);
+        st.setTotalDiscount(discount);
+        st.setCashier(cashier);
+        return serviceTransactionRepository.save(st);
     }
 }

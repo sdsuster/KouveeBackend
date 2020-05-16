@@ -3,7 +3,10 @@ package com.example.Kouvee.services.Impl;
 import com.example.Kouvee.models.detail_producrement.DetailProcurement;
 import com.example.Kouvee.models.procurement.Procurement;
 import com.example.Kouvee.models.product.Product;
+import com.example.Kouvee.models.report.MonthlyTransaction;
+import com.example.Kouvee.repositories.ProductTransactionRepository;
 import com.example.Kouvee.services.PdfService;
+import com.example.Kouvee.utils.CurrencyID;
 import com.example.Kouvee.utils.DateFormatter;
 import com.example.Kouvee.utils.PdfCellEventBorder;
 import com.example.Kouvee.utils.PdfHeader;
@@ -17,9 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
+import java.util.*;
 import java.util.List;
 
 @Service
@@ -33,6 +34,9 @@ public class PdfServiceImpl implements PdfService {
 
     @Autowired
     ProcurementServiceImpl procurementService;
+
+    @Autowired
+    ProductTransactionRepository productTransactionRepository;
 
 
     @Override
@@ -55,6 +59,35 @@ public class PdfServiceImpl implements PdfService {
 
             procurementContent(document, procurement);
 
+            setFooterDate(pdfWriter, document);
+
+            document.close();
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return byteArrayOutputStream;
+    }
+
+    @Override
+    public ByteArrayOutputStream transactionMonthly(Date start, Date end) {
+        List<MonthlyTransaction> monthlyTransactions = productTransactionRepository.getMonthlyReport(start,end);
+
+        Document document = new Document(PageSize.A4, 80, 80, 80, 80);
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        try {
+            PdfWriter pdfWriter = PdfWriter.getInstance(document, byteArrayOutputStream);
+            pdfWriter.setPageEvent(pdfHeader);
+
+            document.open();
+//
+            newLine(document);
+            setTitle(document, "LAPORAN PENDAPATAN BULANAN");
+//
+//            procurementHeader(document, procurement);
+//
+//
+            monthlyTransactionContent(document, monthlyTransactions);
+//
             setFooterDate(pdfWriter, document);
 
             document.close();
@@ -109,6 +142,38 @@ public class PdfServiceImpl implements PdfService {
         document.add(table);
     }
 
+    private void monthlyTransactionContent(Document document, List<MonthlyTransaction> monthlyTransactions) throws DocumentException{
+        PdfPTable table = new PdfPTable(new float[]{2, 8,5});
+        table.setWidthPercentage(90);
+        newLine(document);
+        newLine(document);
+        //before detail content
+        PdfPTable table_ = new PdfPTable(1);
+        PdfPCell cell_ = new PdfPCell(new Paragraph("Bulan :" ,
+                FontFactory.getFont(FontFactory.TIMES_ROMAN, 12)));
+        cell_.setBorder(Rectangle.NO_BORDER);
+        table_.setWidthPercentage(90);
+        table_.addCell(cell_);
+        document.add(table_);
+        newLine(document);
+
+        setTableHeader(table, new ArrayList<>(Arrays.asList("No", "Nama Produk", "Harga")));
+
+        int i = 1;
+        Font font = FontFactory.getFont(FontFactory.TIMES_ROMAN, 12);
+        PdfPCell cell ;
+        table.setHeaderRows(1);
+
+        for (MonthlyTransaction d:
+                monthlyTransactions) {
+            table.addCell(getDefaultTableCell(new Paragraph(String.valueOf(i)), PdfPCell.ALIGN_CENTER));
+            table.addCell(getDefaultTableCell(new Paragraph(d.getName(), font)));
+            table.addCell(getDefaultTableCell(new Paragraph(CurrencyID.format(d.getHarga()), font)));
+            i++;
+        }
+
+        document.add(table);
+    }
     private PdfPCell getDefaultTableCell(Phrase element){
         PdfPCell cell = new PdfPCell(element);
         cell.setPadding(4);

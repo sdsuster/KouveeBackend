@@ -6,15 +6,14 @@ import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.services.Impl.PdfServiceImpl;
 import com.example.Kouvee.utils.DateFormatter;
 import io.swagger.annotations.Api;
+import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 @Api
@@ -24,10 +23,24 @@ public class ReportController {
     @Autowired
     PdfServiceImpl pdfService;
 
+    SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
     @GetMapping(value = APIConstant.REPORT_PROCUREMENT)
     public byte[] getReport(@PathVariable Long id, HttpServletResponse response){
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+id+".pdf\"");
         System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+id+".pdf\"");
         return pdfService.procurementStruk(id).toByteArray();
+    }
+    @GetMapping(value = APIConstant.REPORT_TRANSACTION_MONTHLY)
+    @SneakyThrows
+    public byte[] getReport(@RequestParam String date, HttpServletResponse response){
+        Date start = simpleDateFormat.parse(date);
+        start.setDate(0);
+        Date end = simpleDateFormat.parse(date);
+        end.setDate(0);
+        end.setMonth(end.getMonth() + 1);
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+date+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+date+".pdf\"");
+        return pdfService.transactionMonthly(start, end).toByteArray();
     }
 }

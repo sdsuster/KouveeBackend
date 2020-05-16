@@ -15,11 +15,14 @@ import com.example.Kouvee.services.Impl.UserServiceImpl;
 import com.example.Kouvee.utils.PageableHelper;
 import com.example.Kouvee.utils.PagingHelper;
 import io.swagger.annotations.Api;
+import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import static com.example.Kouvee.constants.APIConstant.ADMIN;
@@ -32,6 +35,7 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
 
     @Autowired
     ServiceTransactionServiceImpl serviceTransactionService;
+    SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
@@ -39,6 +43,25 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
 
         return ResponseHelper.ok(serviceTransactionService.find(id).toResponse());
     }
+    @PostMapping(APIConstant.PAYMENT)
+    Response<ServiceTransactionResponse> payment(@PathVariable long id, @RequestParam long totalPayment, @RequestParam long discount, @Customer User user){
+        return ResponseHelper.ok(serviceTransactionService.pay(id, totalPayment, discount, user).toResponse());
+    }
+    @GetMapping(APIConstant.BASE_USER)
+    @SneakyThrows
+    public Response<List<ServiceTransactionResponse>> findByUser(@RequestParam(value = "start", required = false) String  start, @RequestParam(value = "end", required = false) String end, @Customer User user) {
+
+        List<ServiceTransactionResponse> responseList = new ArrayList<>();
+        if(start != null && end != null){
+            serviceTransactionService.allByUserId(simpleDateFormat.parse(start), simpleDateFormat.parse(end), user.getId()).stream().forEach(serviceTransaction -> responseList.add(serviceTransaction.toResponse()));
+
+        }else{
+
+            serviceTransactionService.allByUserId(user.getId()).stream().forEach(serviceTransaction -> responseList.add(serviceTransaction.toResponse()));
+       }
+        return ResponseHelper.ok(responseList);
+    }
+
 
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
@@ -68,7 +91,7 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
 
     @Override
     @GetMapping
-    public Response<List<ServiceTransactionResponse>> all(@Customer User user) {
+    public Response<List<ServiceTransactionResponse>> all(User user) {
         return all("no", "desc", 1, 99999, null, user);
     }
 

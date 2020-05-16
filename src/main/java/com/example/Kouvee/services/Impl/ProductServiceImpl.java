@@ -1,6 +1,5 @@
 package com.example.Kouvee.services.Impl;
 
-import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.product.Product;
 import com.example.Kouvee.models.product.ProductRequest;
 import com.example.Kouvee.repositories.ProductRepository;
@@ -42,6 +41,11 @@ public class ProductServiceImpl implements ProductService {
     public Product find(Long id) {
         return Optional.ofNullable(productRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException("Tipe hewan tidak ditemukan!"));
     }
+    @SneakyThrows
+    public List<Product> top() {
+        return productRepository.findTop6ByDeletedAtIsNullOrderByTotalSoldDesc();
+    }
+
 
     @Override
     @SneakyThrows
@@ -133,6 +137,15 @@ public class ProductServiceImpl implements ProductService {
             Example<Product> animalSizeExample = getExample(keyword, nameMatcher);
 
             return productRepository.findAll(animalSizeExample, pageable);
+        }
+    }
+
+    public Page<Product> paginationBelowMinimum(Pageable pageable, String keyword) {
+        if(keyword ==null)
+            return productRepository.findAllBelowMinimum("", pageable);
+        else {
+
+            return productRepository.findAllBelowMinimum(keyword, pageable);
         }
     }
     @Transactional

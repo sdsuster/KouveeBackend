@@ -7,6 +7,7 @@ public class APIConstant {
     public static final String SAMPLE = API + "/sample";
     public static final String AUTH = "/auth";
     public static final String REGISTER = "/register";
+    public static final String MINIMUM = "/minimum";
     public static final String PAGINATION = "/page";
     public static final String AVAILABLE = "/available";
     public static final String FILE = "/file";
@@ -24,6 +25,9 @@ public class APIConstant {
     public static final String BASE_ALL_DELETE = "/all/{id}";
     public static final String BASE_CONFIRM = "/confirm/{id}";
     public static final String BASE_SET_DONE = "/done/{id}";
+    public static final String BASE_USER = "/user";
+
+    public static final String PAYMENT= "/payment"+BASE_ID;
 
     public static final String ANIMAL_TYPE = API+"/animal-type";
 
@@ -35,6 +39,7 @@ public class APIConstant {
 
     public static final String REPORT = API+"/report";
     public static final String REPORT_PROCUREMENT = "procurement/detail/{id}";
+    public static final String REPORT_TRANSACTION_MONTHLY = "transaction/monthly";
 
     public static final String SUPPLIER = API+"/supplier";
 
@@ -49,6 +54,7 @@ public class APIConstant {
     public static final String PRODUCT = API+"/product";
     public static final String PRODUCT_SUPPLIER =  "/supplier/page";
     public static final String PRODUCT_UPLOAD_IMAGE = IMAGE_UPLOAD + "/product/{id}";
+    public static final String USER_UPLOAD_IMAGE = IMAGE_UPLOAD + "/user";
 
     public static final String SERVICE = API+"/service";
 
@@ -66,5 +72,9 @@ public class APIConstant {
     public static final String ADMIN = API + "/admin";
     public static final String SET_ROLE = "/role/{id}/{to}";
     public static final String MEMBER_PAGINATION = "/page/member";
+    public static final String MEMBER_SEARCH = "/member/{keyword}";
+    public static final String MEMBER = "/member";
     public static final String STAFF_PAGINATION = "/page/staff";
+    public static final String STAFF = "/staff";
+    public static final String STAFF_SEARCH = "/staff/{keyword}";
 }

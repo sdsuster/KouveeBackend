@@ -47,7 +47,11 @@ public class ProductCart {
                 .productCarts(productCarts.stream()
                         .flatMap(detailProductCart -> Stream.of(detailProductCart.toResponse()))
                         .collect(Collectors.toList()))
-                .animal(getAnimal().toResponse())
+                .animal(animal == null? null: animal.toResponse())
+                .name(getName())
+                .address(getAddress())
+                .birthDate(getBirthDate())
+                .telephone(getTelephone())
                 .build();
         BeanUtils.copyProperties(this, res, "productCarts", "animal");
         return  res;

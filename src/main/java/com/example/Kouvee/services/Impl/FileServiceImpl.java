@@ -24,6 +24,7 @@ public class FileServiceImpl implements FileService {
 
     public static final String USER_PROFILE_PICS_FILE_DIR = "user-images";
     public static final String PRODUCT_PICS_FILE_DIR = "product-images";
+    public static final String USER_PICS_FILE_DIR = "user-images";
     private static final String BUCKET_NAME = "t-science-253809.appspot.com";
     private static Storage storage = StorageOptions.getDefaultInstance().getService();
 

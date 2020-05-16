@@ -128,7 +128,6 @@ public class ProductCartController {
     public Response<ProductCartResponse> deleteCart(@RequestParam Long id, @Customer User user)throws  NotFoundException {
 
         ProductCart productCart = user.getProductCart();
-        DetailProductCart dpc = null;
         int i = 0;
 
         for(DetailProductCart d : productCart.getProductCarts()){

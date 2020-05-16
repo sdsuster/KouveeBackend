@@ -34,6 +34,7 @@ public class DetailProductCart {
     public DetailProductCartResponse toResponse(){
         DetailProductCartResponse  res = DetailProductCartResponse.builder().product(product.toResponse()).build();
         BeanUtils.copyProperties(this, res, "productCart");
+        res.id = getId();
         return res;
     }
 }

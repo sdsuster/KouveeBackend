@@ -1,6 +1,7 @@
 package com.example.Kouvee.models.cart;
 
 import com.example.Kouvee.models.animal.Animal;
+import com.example.Kouvee.models.report.MonthlyTransaction;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -46,13 +47,14 @@ public class ServiceCart {
                     .serviceCarts(serviceCarts.stream()
                             .flatMap(detailProductCart -> Stream.of(detailProductCart.toResponse()))
                             .collect(Collectors.toList()))
-                    .animal(animal.toResponse())
+                    .animal(animal == null? null: animal.toResponse())
                     .name(getName())
                     .address(getAddress())
                     .birthDate(getBirthDate())
                     .telephone(getTelephone())
                     .build();
         }catch (Exception e){
+            e.printStackTrace();
             return null;
         }
     }

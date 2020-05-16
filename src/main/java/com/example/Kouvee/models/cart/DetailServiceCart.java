@@ -34,6 +34,7 @@ public class DetailServiceCart {
     public DetailServiceCartResponse toResponse(){
         DetailServiceCartResponse  res = DetailServiceCartResponse.builder().servicePrice(servicePrice.toResponse()).build();
         BeanUtils.copyProperties(this, res, "serviceCart");
+        res.id = getId();
         return res;
     }
 }

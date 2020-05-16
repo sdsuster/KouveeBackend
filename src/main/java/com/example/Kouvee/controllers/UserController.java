@@ -86,6 +86,26 @@ public class UserController implements BaseController<UserRequest, UserResponse>
         return ResponseHelper.ok(userResponses);
     }
 
+    @GetMapping(APIConstant.STAFF)
+    public Response<List<UserResponse>> allStaff(@Customer User user) {
+
+        return allStaff(null, null, 1, 99999, null, user);
+    }
+    @GetMapping(APIConstant.STAFF_SEARCH)
+    public Response<List<UserResponse>> allStaff(@PathVariable  String keyword,@Customer User user) {
+
+        return allStaff(null, null, 1, 99999, keyword, user);
+    }
+    @GetMapping(APIConstant.MEMBER)
+    public Response<List<UserResponse>> allMember(@Customer User user) {
+
+        return allMember(null, null, 1, 99999, null, user);
+    }
+    @GetMapping(APIConstant.MEMBER_SEARCH)
+    public Response<List<UserResponse>> allMember(@PathVariable  String keyword,@Customer User user) {
+
+        return allMember(null, null, 1, 99999, keyword, user);
+    }
     @Override
     @GetMapping(APIConstant.PAGINATION)
     public Response<List<UserResponse>> all(@RequestParam(required = false) String sortBy,

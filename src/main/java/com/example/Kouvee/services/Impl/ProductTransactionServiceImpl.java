@@ -1,10 +1,10 @@
 package com.example.Kouvee.services.Impl;
 
-import com.example.Kouvee.models.animal_size.AnimalSize;
 import com.example.Kouvee.models.cart.ProductCart;
 import com.example.Kouvee.models.detail_product_transaction.DetailProductTransaction;
 import com.example.Kouvee.models.product_transaction.ProductTransaction;
 import com.example.Kouvee.models.product_transaction.ProductTransactionRequest;
+import com.example.Kouvee.models.service_transaction.ServiceTransaction;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.utils.Scheme;
 import com.example.Kouvee.repositories.ProductRepository;
@@ -128,20 +128,18 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
         ExampleMatcher nameMatcher = getMatcher();
         Example<ProductTransaction> example = getExample(keyword, nameMatcher);
 
-        return productTransactionRepository.findAll(example);
+        return productTransactionRepository.findAllByNoContainingIgnoreCaseAndDeletedAtIsNull(keyword);
     }
 
     @Override
     public Page<ProductTransaction> pagination(Pageable pageable, String keyword) {
 
 
-        if(keyword ==null)
+        if(keyword == null || keyword == "")
             return productTransactionRepository.findByDeletedAtIsNull(pageable);
         else {
-            ExampleMatcher nameMatcher = getMatcher();
-            Example<ProductTransaction> example = getExample(keyword, nameMatcher);
 
-            return productTransactionRepository.findAll(example, pageable);
+            return productTransactionRepository.findAllByNoContainingIgnoreCaseAndDeletedAtIsNull(keyword, pageable);
         }
     }
 
@@ -154,7 +152,16 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
 
 
     private ExampleMatcher getMatcher() {
-        return ExampleMatcher.matchingAll()
+        return ExampleMatcher.matching()
                 .withMatcher("no", ExampleMatcher.GenericPropertyMatchers.contains().ignoreCase());
+    }
+    @Override
+    public ProductTransaction pay(long id, long total, long discount, User cashier) {
+        ProductTransaction st= find(id);
+        st.setTotal(st.getTotalUpdated());
+        st.setTotalPayment(total);
+        st.setTotalDiscount(discount);
+        st.setCashier(cashier);
+        return productTransactionRepository.save(st);
     }
 }

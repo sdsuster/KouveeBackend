@@ -9,6 +9,7 @@ import com.example.Kouvee.models.animal_size.AnimalSizeResponse;
 import com.example.Kouvee.models.product_transaction.ProductTransaction;
 import com.example.Kouvee.models.product_transaction.ProductTransactionRequest;
 import com.example.Kouvee.models.product_transaction.ProductTransactionResponse;
+import com.example.Kouvee.models.service_transaction.ServiceTransactionResponse;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.services.Impl.ProductTransactionServiceImpl;
 import com.example.Kouvee.utils.PageableHelper;
@@ -94,4 +95,8 @@ public class ProductTransactionController implements BaseController<ProductTrans
         return response;
     }
 
+    @PostMapping(APIConstant.PAYMENT)
+    Response<ProductTransactionResponse> payment(@PathVariable long id, @RequestParam long totalPayment, @RequestParam long discount, @Customer User user){
+        return ResponseHelper.ok(transactionService.pay(id, totalPayment, discount, user).toResponse());
+    }
 }

@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.beans.BeanUtils;
 
 import javax.persistence.CascadeType;
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.OneToMany;
 import java.util.List;
@@ -27,6 +28,12 @@ public class ServiceTransaction extends Transaction<TransactionResponse> {
     @OneToMany(mappedBy = ServiceTransactionConstant.SERVICE_TRANSACTION_MAP_DETAIL, cascade = CascadeType.ALL)
     private List<DetailServiceTransaction> detailServiceTransactionList;
 
+    @Column()
+    private Boolean done;
+
+    public double getTotalUpdated(){
+        return detailServiceTransactionList.stream().mapToDouble(detailProductTransaction -> detailProductTransaction.getServicePrice().getPrice() * detailProductTransaction.getTotalItem()).sum();
+    }
     @Override
     public ServiceTransactionResponse toResponse() {
         ServiceTransactionResponse response = ServiceTransactionResponse.builder().build();
@@ -35,6 +42,7 @@ public class ServiceTransaction extends Transaction<TransactionResponse> {
         response.setMember(getMember() == null? null:getMember().toResponse());
         response.setAnimal(getAnimal().toResponse());
         response.setCashier(getCashier() == null? null: getCashier().toResponse());
+        response.setDone(getDone());
 
         response.setDetailServiceTransactionList(
                 detailServiceTransactionList.stream()

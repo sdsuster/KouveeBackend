@@ -37,6 +37,13 @@ public class ProductController implements BaseController<ProductRequest, Product
         return ResponseHelper.ok(productService.find(id).toResponse());
     }
 
+    @GetMapping("top")
+    public Response<List<ProductResponse>> top() {
+
+        List<ProductResponse> productResponses = new ArrayList<>();
+        productService.top().forEach(product -> productResponses.add(product.toResponse()));
+        return ResponseHelper.ok(productResponses);
+    }
     @Override
     @DeleteMapping(APIConstant.BASE_ID)
     public Response<ProductResponse> delete(@PathVariable Long id, @Customer User user) {
@@ -65,6 +72,16 @@ public class ProductController implements BaseController<ProductRequest, Product
         return ResponseHelper.ok(productResponses);
     }
 
+    @GetMapping(APIConstant.MINIMUM)
+    public Response<List<ProductResponse>> allMinimum(@Customer User user) {
+        return allMinimum(null, null, 1, 9999, "", user);
+    }
+
+    @GetMapping(APIConstant.MINIMUM+APIConstant.BASE_SEARCH)
+    public Response<List<ProductResponse>> searchByKeywordMinimum(@PathVariable String keyword, @Customer User user) {
+        return allMinimum(null, null, 1, 9999, keyword, user);
+    }
+
     @Override
     @GetMapping
     public Response<List<ProductResponse>> all(@Customer User user) {
@@ -72,7 +89,6 @@ public class ProductController implements BaseController<ProductRequest, Product
         productService.all().forEach(product -> productResponses.add(product.toResponse()));
         return ResponseHelper.ok(productResponses);
     }
-
     @Override
     @GetMapping(APIConstant.PAGINATION)
     public Response<List<ProductResponse>> all(@RequestParam(required = false) String sortBy,
@@ -82,6 +98,16 @@ public class ProductController implements BaseController<ProductRequest, Product
                                                @RequestParam(required = false) String keyword,
                                                @Customer User user) {
         Page<Product> page = productService.pagination(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
+        return getListResponse(limit, page, keyword);
+    }
+    @GetMapping(APIConstant.MINIMUM+APIConstant.PAGINATION)
+    public Response<List<ProductResponse>> allMinimum(@RequestParam(required = false) String sortBy,
+                                               @RequestParam(required = false) String orderBy,
+                                               @RequestParam(defaultValue = "1") int offset,
+                                               @RequestParam(defaultValue = "25") int limit,
+                                               @RequestParam(required = false) String keyword,
+                                               @Customer User user) {
+        Page<Product> page = productService.paginationBelowMinimum(PageableHelper.of(sortBy, orderBy, offset, limit), keyword);
         return getListResponse(limit, page, keyword);
     }
     @GetMapping(APIConstant.PRODUCT_SUPPLIER)

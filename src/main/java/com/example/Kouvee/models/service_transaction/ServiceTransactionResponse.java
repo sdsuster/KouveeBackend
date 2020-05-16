@@ -16,4 +16,5 @@ import java.util.List;
 @AllArgsConstructor
 public class ServiceTransactionResponse extends TransactionResponse {
     private List<DetailServiceTransactionResponse> detailServiceTransactionList;
+    private Boolean done;
 }
