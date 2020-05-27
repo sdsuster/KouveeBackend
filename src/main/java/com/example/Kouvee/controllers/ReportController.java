@@ -35,12 +35,52 @@ public class ReportController {
     @SneakyThrows
     public byte[] getReport(@RequestParam String date, HttpServletResponse response){
         Date start = simpleDateFormat.parse(date);
-        start.setDate(0);
+        start.setDate(1);
         Date end = simpleDateFormat.parse(date);
-        end.setDate(0);
+        end.setDate(1);
         end.setMonth(end.getMonth() + 1);
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+date+".pdf\"");
         System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+date+".pdf\"");
         return pdfService.transactionMonthly(start, end).toByteArray();
+    }
+    @GetMapping(value = APIConstant.REPORT_PROCUREMENT_YEARLY)
+    @SneakyThrows
+    public byte[] getReport(@RequestParam int year, HttpServletResponse response){
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        return pdfService.procurementYearly(year).toByteArray();
+    }
+    @GetMapping(value = APIConstant.REPORT_PROCUREMENT_MONTHLY)
+    @SneakyThrows
+    public byte[] getProcurementMonthlyReport(@RequestParam String date, HttpServletResponse response){
+        Date start = simpleDateFormat.parse(date);
+        start.setDate(1);
+        Date end = simpleDateFormat.parse(date);
+        end.setDate(1);
+        end.setMonth(end.getMonth() + 1);
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+date+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+date+".pdf\"");
+        return pdfService.procurementMonthly(start, end).toByteArray();
+    }
+    @GetMapping(value = APIConstant.REPORT_PRODUCT_POPULAR_YEARLY)
+    @SneakyThrows
+    public byte[] getProductPopular(@RequestParam int year, HttpServletResponse response){
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        return pdfService.productPopularYearly(year).toByteArray();
+    }
+    @GetMapping(value = APIConstant.REPORT_SERVICE_POPULAR_YEARLY)
+    @SneakyThrows
+    public byte[] getServicePopular(@RequestParam int year, HttpServletResponse response){
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        return pdfService.productServiceYearly(year).toByteArray();
+    }
+    @GetMapping(value = APIConstant.REPORT_TRANSACTION_YEARLY)
+    @SneakyThrows
+    public byte[] getYearlyIncome(@RequestParam int year, HttpServletResponse response){
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-Procurement-"+year+".pdf\"");
+        return pdfService.yearlyIncome(year).toByteArray();
     }
 }

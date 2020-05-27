@@ -40,7 +40,7 @@ public class ServiceTransaction extends Transaction<TransactionResponse> {
         BeanUtils.copyProperties(this, response, "detailServiceTransactionList", "animal");
         response.setCustomerService(getCustomerService().toResponse());
         response.setMember(getMember() == null? null:getMember().toResponse());
-        response.setAnimal(getAnimal().toResponse());
+        response.setAnimal(getAnimal() == null ? null: getAnimal().toResponse());
         response.setCashier(getCashier() == null? null: getCashier().toResponse());
         response.setDone(getDone());
 

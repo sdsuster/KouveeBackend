@@ -5,10 +5,8 @@ import com.example.Kouvee.services.Impl.FileServiceImpl;
 import com.itextpdf.text.*;
 import com.itextpdf.text.pdf.*;
 import lombok.SneakyThrows;
-import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.w3c.dom.css.Rect;
 
 @Component
 public class PdfHeader extends PdfPageEventHelper {
@@ -18,7 +16,7 @@ public class PdfHeader extends PdfPageEventHelper {
     Font font3 = FontFactory.getFont(FontFactory.TIMES_BOLD, 14, BaseColor.BLACK);
     Font font2 = FontFactory.getFont(FontFactory.TIMES_BOLD, 24, BaseColor.ORANGE);
 
-    private void drawLine(PdfWriter writer, Document document) throws DocumentException{
+    public static void drawLine(PdfWriter writer, Document document) throws DocumentException{
         PdfContentByte canvas = writer.getDirectContent();
         float y = writer.getVerticalPosition(true);
 

@@ -2,14 +2,20 @@ package com.example.Kouvee.services.Impl;
 
 import com.example.Kouvee.models.cart.ProductCart;
 import com.example.Kouvee.models.detail_product_transaction.DetailProductTransaction;
+import com.example.Kouvee.models.notification.Notification;
+import com.example.Kouvee.models.product.Product;
 import com.example.Kouvee.models.product_transaction.ProductTransaction;
 import com.example.Kouvee.models.product_transaction.ProductTransactionRequest;
 import com.example.Kouvee.models.service_transaction.ServiceTransaction;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.utils.Scheme;
+import com.example.Kouvee.repositories.DetailProductTransactionRepository;
 import com.example.Kouvee.repositories.ProductRepository;
 import com.example.Kouvee.repositories.ProductTransactionRepository;
 import com.example.Kouvee.services.ProductTransactionService;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.firebase.messaging.FirebaseMessagingException;
+import com.google.firebase.messaging.Message;
 import javassist.NotFoundException;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,16 +37,54 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
     ProductTransactionRepository productTransactionRepository;
 
     @Autowired
+    DetailProductTransactionRepository detailProductTransactionRepository;
+    @Autowired
     ProductRepository productRepository;
 
     @Autowired
     SchemeServiceImpl schemeService;
 
+    @Autowired
+    NotificationServiceImpl notificationService;
+
     @Override
     @SneakyThrows
     public ProductTransaction find(Long id) {
 
-        return Optional.ofNullable(productTransactionRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException("Ukuran hewan tidak ditemukan!"));
+        return Optional.ofNullable(productTransactionRepository.findByIdAndDeletedAtIsNull(id)).orElseThrow(() -> new NotFoundException("hewan tidak ditemukan!"));
+    }
+
+    public ProductTransaction updateDetail(Long id, Long to){
+        DetailProductTransaction d = detailProductTransactionRepository.findById(id).get();
+
+        Long delta = d.getTotalItem() - to;
+        if(d == null){
+            return  null;
+        }else {
+            d.setTotalItem(to);
+            Product p =  d.getProduct();
+            p.setStock(p.getStock() + delta);
+            productRepository.save(p);
+        }
+        detailProductTransactionRepository.save(d);
+        ProductTransaction p = productTransactionRepository.findById(d.getProductTransaction().getId()).get();
+        p.setTotal(p.getTotal() + delta*d.getProduct().getPrice());
+        return productTransactionRepository.save(p);
+    }
+    public ProductTransaction deleteDetail(Long id){
+
+        DetailProductTransaction d = detailProductTransactionRepository.findById(id).get();
+        detailProductTransactionRepository.deleteById(id);
+
+        ProductTransaction p = productTransactionRepository.findById(d.getProductTransaction().getId()).get();
+        p.setTotal(p.getTotal() + d.getTotalItem()*d.getProduct().getPrice());
+
+        Product pr =  d.getProduct();
+        pr.setStock(pr.getStock() + d.getTotalItem());
+        productRepository.save(pr);
+
+        return productTransactionRepository.save(p);
+
     }
 
     @Override
@@ -72,6 +116,7 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
         if(productCart.getProductCarts() == null || productCart.getProductCarts().size() == 0){
             throw new NotFoundException("Tidak ada produk di keranjang");
         }
+        List<Message> messages = new ArrayList<>();
 
         List<DetailProductTransaction> productTransactions = productCart.getProductCarts().stream().flatMap(detailProductCart -> Stream.of(
                 DetailProductTransaction.builder()
@@ -81,10 +126,36 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
         )).peek(detailProductTransaction -> {detailProductTransaction.getProduct().setStock(
                 detailProductTransaction.getProduct().getStock() - detailProductTransaction.getTotalItem()
             );
+            if(detailProductTransaction.getProduct().getStock() < detailProductTransaction.getProduct().getMinimum()){
+                Product p = detailProductTransaction.getProduct();
+                String pp = p.getPhotoUrl();
+                Notification notification = notificationService.store(new Notification(p.getStock(), p));
+
+                Message message = Message.builder()
+                        .putData("body", "Produk ("+p.getName()+") saat ini hanya tersisa "+ p.getStock()+" "+p.getUnit())
+                        .putData("title", "Stock "+p.getName()+" Hampir Habis")
+                        .putData("image", pp == null?"":pp)
+                        .putData("id", String.valueOf(notification.getId()))
+                        .setTopic("stock")
+                        .build();
+
+                try {
+
+                    FirebaseMessaging.getInstance().send(message);
+                }catch (FirebaseMessagingException e){
+                    e.printStackTrace();
+                }
+
+            }
             productTransaction.setTotal(detailProductTransaction.getTotalItem()*detailProductTransaction.getProduct().getPrice() + productTransaction.getTotal());
         }).collect(Collectors.toList());
 
-        productTransaction.setMember(productCart.getAnimal().getUser());
+
+
+        if(productCart.getAnimal() != null){
+
+            productTransaction.setMember(productCart.getAnimal().getUser());
+        }
         productTransaction.setAnimal(productCart.getAnimal());
         productTransaction.setName(productCart.getName());
         productTransaction.setAddress(productCart.getAddress());
@@ -93,6 +164,7 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
         productTransaction.setDetailProductTransactionList(productTransactions);
         productTransaction.setCustomerService(user);
         productTransaction.setNo(generatePO());
+
 
         return productTransaction;
     }

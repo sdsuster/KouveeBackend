@@ -1,46 +1,27 @@
 package com.example.Kouvee.services.Impl;
 
 import com.example.Kouvee.models.notification.Notification;
-import com.example.Kouvee.models.notification.NotificationResponse;
+import com.example.Kouvee.repositories.NotificationRepository;
 import com.example.Kouvee.services.NotificationService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Stream;
 
+@Service
 public class NotificationServiceImpl implements NotificationService {
+
+    @Autowired
+    NotificationRepository notificationRepository;
+
     @Override
-    public NotificationResponse find(Long id) {
-        return null;
+    public Stream<Notification> all() {
+        return notificationRepository.findTop100ByOrderByIdDesc().stream();
     }
 
     @Override
-    public NotificationResponse delete(Long id) {
-        return null;
-    }
-
-    @Override
-    public NotificationResponse store(Notification obj) {
-        return null;
-    }
-
-    @Override
-    public NotificationResponse update(Long id, Notification obj) {
-        return null;
-    }
-
-    @Override
-    public List<NotificationResponse> all() {
-        return null;
-    }
-
-    @Override
-    public List<NotificationResponse> searchByKeyword(String keyword) {
-        return null;
-    }
-
-    @Override
-    public Page<NotificationResponse> pagination(Pageable pageable, String keyword) {
-        return null;
+    public Notification store(Notification notification) {
+        return notificationRepository.save(notification);
     }
 }

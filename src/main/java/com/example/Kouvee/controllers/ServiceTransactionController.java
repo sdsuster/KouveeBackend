@@ -2,7 +2,12 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.clicksend.models.SmsMessage;
+import com.clicksend.models.SmsMessageBuilder;
+import com.clicksend.models.SmsMessageCollection;
+import com.clicksend.models.SmsMessageCollectionBuilder;
 import com.example.Kouvee.annotations.Customer;
+import com.example.Kouvee.annotations.CustomerService;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.service_transaction.ServiceTransaction;
@@ -10,20 +15,25 @@ import com.example.Kouvee.models.service_transaction.ServiceTransactionRequest;
 import com.example.Kouvee.models.service_transaction.ServiceTransactionResponse;
 import com.example.Kouvee.models.user.User;
 import com.example.Kouvee.models.user.UserResponse;
+import com.example.Kouvee.repositories.ServiceTransactionRepository;
+import com.example.Kouvee.services.Impl.PdfServiceImpl;
 import com.example.Kouvee.services.Impl.ServiceTransactionServiceImpl;
 import com.example.Kouvee.services.Impl.UserServiceImpl;
+import com.example.Kouvee.utils.DateFormatter;
 import com.example.Kouvee.utils.PageableHelper;
 import com.example.Kouvee.utils.PagingHelper;
+import com.google.api.gax.rpc.ApiException;
 import io.swagger.annotations.Api;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 
+import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static com.example.Kouvee.constants.APIConstant.ADMIN;
 
@@ -36,6 +46,12 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
     @Autowired
     ServiceTransactionServiceImpl serviceTransactionService;
     SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
+
+    @Autowired
+    ServiceTransactionRepository repository;
+
+    @Autowired
+    PdfServiceImpl pdfService;
 
     @Override
     @GetMapping(APIConstant.BASE_ID)
@@ -112,6 +128,73 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
         response.setPaging(PagingHelper.of(limit, page));
 
         return response;
+    }
+    @GetMapping("history")
+    @SneakyThrows
+    public Response<List<ServiceTransactionResponse>> all(@RequestParam(required = false) String start,
+                                                          @RequestParam(required = false) String end,
+                                                          @Customer User user) {
+
+        List<ServiceTransactionResponse> responseList = new ArrayList<>();
+        if(start == null || end == null){
+            repository.findAllByMember_IdAndDeletedAtIsNull(user.getId())
+                    .stream().forEach(serviceTransaction -> responseList.add(serviceTransaction.toResponse()));
+        }else{
+            repository.findAllByMember_IdAndCreatedGreaterThanEqualAndCreatedLessThanEqualAndDeletedAtIsNull(user.getId(), simpleDateFormat.parse(start), simpleDateFormat.parse(end))
+                    .stream().forEach(serviceTransaction -> responseList.add(serviceTransaction.toResponse()));
+        }
+        return ResponseHelper.ok(responseList);
+    }
+    @GetMapping("nota/{id}")
+    @SneakyThrows
+    public byte[] nota(@PathVariable long id, HttpServletResponse response) {
+
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-nota-produk-"+id+".pdf\"");
+        System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-nota-layanan-"+id+".pdf\"");
+        return pdfService.notaService(id).toByteArray();
+    }
+
+    private HttpHeaders createHttpHeaders(String user, String password)
+    {
+        String notEncoded = user + ":" + password;
+        String encodedAuth = Base64.getEncoder().encodeToString(notEncoded.getBytes());
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.add("Authorization", "Basic " + encodedAuth);
+        return headers;
+    }
+    @PutMapping("done/{id}")
+    @SneakyThrows
+    public Response<Boolean> done(@PathVariable Long id, @CustomerService User user) {
+        ServiceTransaction serviceTransaction =  repository.findById(id).get();
+        String name = serviceTransaction.getMember() == null? serviceTransaction.getName() : serviceTransaction.getMember().getName();
+        String no = serviceTransaction.getMember() == null? serviceTransaction.getTelp() : serviceTransaction.getMember().getTelephone();
+        if(serviceTransaction == null){
+            return ResponseHelper.status(HttpStatus.NOT_FOUND);
+        }else {
+            serviceTransaction.setDone(true);
+            repository.save(serviceTransaction);
+//            RestTemplate restTemplate = new RestTemplate();
+//            HttpHeaders httpHeaders = createHttpHeaders("sjovianto@gmail.com", "445A8FCC-5639-3E30-D23A-3E3FF8822801");
+//
+//
+//            SmsMessage smsMessage= new SmsMessageBuilder().to(no).source("sdk").body(String.format("Hai %s, jasa layanan untuk no: %s telah selesai. Silahkan diambil di Kouvee Pet Shop.", name, serviceTransaction.getNo())).build();
+//
+//
+//            List<SmsMessage> smsMessageList= Arrays.asList(smsMessage);
+//
+//            SmsMessageCollection smsMessages = new SmsMessageCollectionBuilder().messages(smsMessageList).build();
+//
+//            HttpEntity<SmsMessageCollection> entity = new HttpEntity<>(smsMessages, httpHeaders);
+//            try {
+//                ResponseEntity<String> result =  restTemplate.exchange("https://rest.clicksend.com/v3/sms/send", HttpMethod.POST, entity, String.class);
+//                System.out.println(result);
+//            } catch (ApiException e) {
+//                System.err.println("Exception when calling SmsApi#smsSendPost");
+//                e.printStackTrace();
+//            }
+            return ResponseHelper.ok(true);
+        }
     }
 
 }

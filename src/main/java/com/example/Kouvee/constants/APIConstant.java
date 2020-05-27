@@ -21,6 +21,7 @@ public class APIConstant {
 
 
     public static final String BASE_ID = "/{id}";
+    public static final String DETAIL = "detail/{id}";
     public static final String BASE_SEARCH = "/search/{keyword}";
     public static final String BASE_ALL_DELETE = "/all/{id}";
     public static final String BASE_CONFIRM = "/confirm/{id}";
@@ -40,6 +41,11 @@ public class APIConstant {
     public static final String REPORT = API+"/report";
     public static final String REPORT_PROCUREMENT = "procurement/detail/{id}";
     public static final String REPORT_TRANSACTION_MONTHLY = "transaction/monthly";
+    public static final String REPORT_PROCUREMENT_YEARLY = "procurement/yearly";
+    public static final String REPORT_PROCUREMENT_MONTHLY = "procurement/monthly";
+    public static final String REPORT_PRODUCT_POPULAR_YEARLY = "transaction/product/popular";
+    public static final String REPORT_SERVICE_POPULAR_YEARLY = "transaction/service/popular";
+    public static final String REPORT_TRANSACTION_YEARLY = "transaction/yearly";
 
     public static final String SUPPLIER = API+"/supplier";
 

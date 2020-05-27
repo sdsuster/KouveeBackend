@@ -24,10 +24,10 @@ public class DetailProductTransaction extends BaseEntity<DetailProductTransactio
     @Positive(message = "Tidak boleh dibawah 1")
     private long totalItem;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private ProductTransaction productTransaction;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Product product;
 
 //    private Double postPrice;
