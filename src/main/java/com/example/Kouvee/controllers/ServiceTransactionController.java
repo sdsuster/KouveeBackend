@@ -149,7 +149,7 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
     @SneakyThrows
     public byte[] nota(@PathVariable long id, HttpServletResponse response) {
 
-        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-nota-produk-"+id+".pdf\"");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\""+ DateFormatter.format(new Date()) +"-nota-layanan-"+id+".pdf\"");
         System.out.println("attachment; filename=\""+ DateFormatter.format(new Date()) +"-nota-layanan-"+id+".pdf\"");
         return pdfService.notaService(id).toByteArray();
     }
@@ -174,25 +174,26 @@ public class ServiceTransactionController implements BaseController<ServiceTrans
         }else {
             serviceTransaction.setDone(true);
             repository.save(serviceTransaction);
-//            RestTemplate restTemplate = new RestTemplate();
-//            HttpHeaders httpHeaders = createHttpHeaders("sjovianto@gmail.com", "445A8FCC-5639-3E30-D23A-3E3FF8822801");
-//
-//
-//            SmsMessage smsMessage= new SmsMessageBuilder().to(no).source("sdk").body(String.format("Hai %s, jasa layanan untuk no: %s telah selesai. Silahkan diambil di Kouvee Pet Shop.", name, serviceTransaction.getNo())).build();
-//
-//
-//            List<SmsMessage> smsMessageList= Arrays.asList(smsMessage);
-//
-//            SmsMessageCollection smsMessages = new SmsMessageCollectionBuilder().messages(smsMessageList).build();
-//
-//            HttpEntity<SmsMessageCollection> entity = new HttpEntity<>(smsMessages, httpHeaders);
-//            try {
-//                ResponseEntity<String> result =  restTemplate.exchange("https://rest.clicksend.com/v3/sms/send", HttpMethod.POST, entity, String.class);
-//                System.out.println(result);
-//            } catch (ApiException e) {
-//                System.err.println("Exception when calling SmsApi#smsSendPost");
-//                e.printStackTrace();
-//            }
+            RestTemplate restTemplate = new RestTemplate();
+            HttpHeaders httpHeaders = createHttpHeaders("ssjovianto@gmail.com", "1609F38E-6507-7098-943C-6A048623E2B9");
+
+
+            SmsMessage smsMessage= new SmsMessageBuilder().to(no).source("sdk").body(String.format("Hai %s, jasa layanan untuk no: %s telah selesai. Silahkan diambil di Kouvee Pet Shop.", name, serviceTransaction.getNo())).build();
+
+
+            List<SmsMessage> smsMessageList= Arrays.asList(smsMessage);
+
+            SmsMessageCollection smsMessages = new SmsMessageCollectionBuilder().messages(smsMessageList).build();
+
+            HttpEntity<SmsMessageCollection> entity = new HttpEntity<>(smsMessages, httpHeaders);
+            System.out.println("SENT TO:"+no);
+            try {
+                ResponseEntity<String> result =  restTemplate.exchange("https://rest.clicksend.com/v3/sms/send", HttpMethod.POST, entity, String.class);
+                System.out.println(result);
+            } catch (ApiException e) {
+                System.err.println("Exception when calling SmsApi#smsSendPost");
+                e.printStackTrace();
+            }
             return ResponseHelper.ok(true);
         }
     }

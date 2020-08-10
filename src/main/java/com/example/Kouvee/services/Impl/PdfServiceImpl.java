@@ -345,7 +345,7 @@ public class PdfServiceImpl implements PdfService {
 
             newLine(document);
             PdfHeader.drawLine(pdfWriter, document);
-            paragraph  = new Paragraph("Produk", FontFactory.getFont(FontFactory.TIMES_BOLD, 16 ));
+            paragraph  = new Paragraph("Layanan", FontFactory.getFont(FontFactory.TIMES_BOLD, 16 ));
             paragraph.setAlignment(Element.ALIGN_CENTER);
             document.add(paragraph);
             PdfHeader.drawLine(pdfWriter, document);
@@ -484,7 +484,7 @@ public class PdfServiceImpl implements PdfService {
         newLine(document);
 
 
-        setTableHeader(table, new ArrayList<>(Arrays.asList("No", "Nama Produk", "Harga", "Jumlah", "Subtotal")));
+        setTableHeader(table, new ArrayList<>(Arrays.asList("No", "Nama Layanan", "Harga", "Jumlah", "Subtotal")));
 
         int i = 1;
         double t= 0d;

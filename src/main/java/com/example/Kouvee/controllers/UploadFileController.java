@@ -2,6 +2,7 @@ package com.example.Kouvee.controllers;
 
 import com.blibli.oss.common.response.Response;
 import com.blibli.oss.common.response.ResponseHelper;
+import com.example.Kouvee.annotations.Customer;
 import com.example.Kouvee.annotations.Owner;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.models.product.Product;
@@ -42,7 +43,7 @@ public class UploadFileController {
         }
     }
     @PostMapping(APIConstant.USER_UPLOAD_IMAGE)
-    public Response<UserResponse> uploadUserImage(@RequestParam("file") MultipartFile file, @Owner User user, HttpServletResponse servletResponse){
+    public Response<UserResponse> uploadUserImage(@RequestParam("file") MultipartFile file, @Customer User user, HttpServletResponse servletResponse){
         try{
             User ser = userService.uploadImage(file, user);
             return ResponseHelper.ok(ser.toResponse());

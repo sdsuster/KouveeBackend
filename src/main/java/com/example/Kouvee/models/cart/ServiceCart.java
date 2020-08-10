@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
 import java.util.Date;
@@ -43,7 +44,7 @@ public class ServiceCart {
 
     public ServiceCartResponse toResponse(){
         try{
-            return ServiceCartResponse.builder()
+            ServiceCartResponse res = ServiceCartResponse.builder()
                     .serviceCarts(serviceCarts.stream()
                             .flatMap(detailProductCart -> Stream.of(detailProductCart.toResponse()))
                             .collect(Collectors.toList()))
@@ -53,6 +54,8 @@ public class ServiceCart {
                     .birthDate(getBirthDate())
                     .telephone(getTelephone())
                     .build();
+            BeanUtils.copyProperties(this, res, "serviceCarts", "animal");
+            return res;
         }catch (Exception e){
             e.printStackTrace();
             return null;

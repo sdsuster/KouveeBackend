@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -57,7 +58,7 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
     public ProductTransaction updateDetail(Long id, Long to){
         DetailProductTransaction d = detailProductTransactionRepository.findById(id).get();
 
-        Long delta = d.getTotalItem() - to;
+        Long delta = to -  d.getTotalItem() ;
         if(d == null){
             return  null;
         }else {
@@ -71,13 +72,22 @@ public class ProductTransactionServiceImpl implements ProductTransactionService 
         p.setTotal(p.getTotal() + delta*d.getProduct().getPrice());
         return productTransactionRepository.save(p);
     }
+    @Transactional
     public ProductTransaction deleteDetail(Long id){
 
         DetailProductTransaction d = detailProductTransactionRepository.findById(id).get();
-        detailProductTransactionRepository.deleteById(id);
+        if(d.getProductTransaction().getDetailProductTransactionList().size() <= 1){
+            return null;
+        }
+        detailProductTransactionRepository.deleteById_(d.getId());
 
         ProductTransaction p = productTransactionRepository.findById(d.getProductTransaction().getId()).get();
-        p.setTotal(p.getTotal() + d.getTotalItem()*d.getProduct().getPrice());
+        for (int i = 0; i < p.getDetailProductTransactionList().size(); i++) {
+            if(p.getDetailProductTransactionList().get(i).getId() == id){
+                p.getDetailProductTransactionList().remove(i);
+            }
+        }
+        p.setTotal(p.getTotal() - d.getTotalItem()*d.getProduct().getPrice());
 
         Product pr =  d.getProduct();
         pr.setStock(pr.getStock() + d.getTotalItem());

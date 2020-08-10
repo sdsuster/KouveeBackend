@@ -3,7 +3,6 @@ package com.example.Kouvee.services.Impl;
 import com.example.Kouvee.constants.APIConstant;
 import com.example.Kouvee.services.FileService;
 import com.example.Kouvee.utils.ImageFormating;
-import com.google.cloud.storage.*;
 import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -26,7 +25,7 @@ public class FileServiceImpl implements FileService {
     public static final String PRODUCT_PICS_FILE_DIR = "product-images";
     public static final String USER_PICS_FILE_DIR = "user-images";
     private static final String BUCKET_NAME = "t-science-253809.appspot.com";
-    private static Storage storage = StorageOptions.getDefaultInstance().getService();
+//    private static Storage storage = StorageOptions.getDefaultInstance().getService();
 
 
     @Autowired
@@ -62,14 +61,15 @@ public class FileServiceImpl implements FileService {
     public byte[] downloadFile(String dir, String fileName) throws IOException {
         String path = BASE_PATH + File.separator + dir + File.separator + fileName + ".jpg";
         if(environment.getActiveProfiles().length>0  && environment.getActiveProfiles()[0].equals("gcp")){
-            Blob blob = storage.get(BlobId.of(BUCKET_NAME,  dir + "/" + fileName + ".jpg"));
-            if(blob == null){
-                return null;
-            }
-            ByteArrayOutputStream arrayOutputStream = new ByteArrayOutputStream();
-            blob.downloadTo(arrayOutputStream);
+//            Blob blob = storage.get(BlobId.of(BUCKET_NAME,  dir + "/" + fileName + ".jpg"));
+//            if(blob == null){
+//                return null;
+//            }
+//            ByteArrayOutputStream arrayOutputStream = new ByteArrayOutputStream();
+//            blob.downloadTo(arrayOutputStream);
 
-            return arrayOutputStream.toByteArray();
+//            return arrayOutputStream.toByteArray();
+            return  null;
         }else{
             File file = new File(path);
 
