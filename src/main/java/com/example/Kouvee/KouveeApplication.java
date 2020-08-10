@@ -12,7 +12,7 @@ import java.io.FileInputStream;
 public class KouveeApplication {
 
 	public static void main(String[] args) {
-		System.out.println("Hello Docker");
+		System.out.println("Hello Docker 2");
 		SpringApplication.run(KouveeApplication.class, args);
 		try {
 			FileInputStream serviceAccount =
